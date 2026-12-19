@@ -1,0 +1,41 @@
+# 🎸 Afino
+
+A simple-to-use tuner that works offline and shows, live, how it finds the note.
+
+## ✨ What it does
+
+- 🎯 **Tunes classical and electric guitar, cavaquinho, ukulele, and 4- or 5-string bass**, plus a chromatic mode for any other instrument.
+- 👂 **Figures out the string on its own.** Just play, no need to pick anything on screen.
+- 🎼 **Shows the note as a letter and in solfège** (E₂ and Mi), along with the frequency in Hz and how many cents off it is.
+- 🎚️ **Lets you calibrate the reference A** between 415 and 466 Hz, for orchestras (442) or other tunings.
+- 🔬 **Shows the algorithm at work**, with live charts and a side-by-side with the "obvious" approach (FFT), which gets the octave wrong on low strings.
+- 📖 **Explains how it all works** in eight short steps, with animated illustrations and no formulas.
+- 📴 **Works offline** and can be installed as an app (PWA).
+- 🔒 **Your audio never leaves your device.** All processing happens in the browser.
+- 🌗 **Light and dark themes**, following your system.
+- 🇧🇷 🇬🇧 **In Portuguese and English.**
+
+## 💡 Why
+
+I've always been deeply into music, and I even made a living from it for a while. I've played and tried a lot of instruments, some to widen my range and others out of plain curiosity, but I never stopped to learn how to tune one by ear. I always reached for a digital tuner.
+
+Fun fact: in all those years I never bought one of those clip-on tuners. It was always apps, and every one of them came with ads, subscriptions, or trials. Some were good, some were awful, until I got tired of the ads and the whole scene and thought: why not build a tuner? (Maybe I should've just trained my ear, haha.)
+
+That's how Afino started. First, so I could tune without ever seeing another ad, subscription prompt, or whatever else. Second, because I caught myself asking: how does a tuner actually work?
+
+## 🧠 How it works
+
+Afino uses **YIN**, a pitch detection algorithm published in 2002, implemented by hand with no libraries.
+
+Picking the loudest frequency in the sound often lands an octave too high on a guitar, because the second harmonic is frequently louder than the note itself. YIN instead measures how often the wave repeats. It compares the wave with shifted copies of itself, keeps the first match that's good enough, and refines the result to a precision finer than the gap between two microphone samples.
+
+The full explanation, with illustrations, lives on the site itself, in the "How it works" section.
+
+## 🛠️ Stack
+
+- **TypeScript + Vite**, no UI framework. Plain HTML and CSS, with a custom Vite plugin that renders the Portuguese and English pages at build time.
+- **AudioWorklet** runs YIN and the FFT on the audio thread and posts readings to the main thread, so detection never competes with rendering.
+- **Canvas 2D** for the live charts and the explanation's illustrations.
+- **Vitest** checks the DSP against synthetic signals with known pitch and harmonics.
+- **vite-plugin-pwa** for the service worker and offline cache.
+- **Bun** and **Biome** for tooling.
