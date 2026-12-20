@@ -1,0 +1,15 @@
+/* Portfolio colors (spec §9). Both palettes follow the system. */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(rgb(244 241 234), rgb(21 21 21));
+  --foreground: light-dark(rgb(43 42 40), rgb(240 240 240));
+  --muted: light-dark(rgb(101 98 92), rgb(160 160 160));
+  /* --primary draws marks (3:1); --primary-tint colors text (AA). */
+  --primary: light-dark(rgb(232 93 4), rgb(164 108 250));
+  --primary-tint: light-dark(rgb(190 72 0), rgb(188 142 255));
+  --border: light-dark(rgb(221 216 205), rgb(39 39 39));
+  --pill: light-dark(rgb(232 227 217), rgb(39 39 39));
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
