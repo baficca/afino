@@ -4,8 +4,10 @@ import type { AnalysisMessage } from "./analysis-message";
 import { PITCH_PROCESSOR_NAME } from "./analysis-message";
 import pitchWorkletUrl from "./pitch-worklet.ts?worker&url";
 import {
+  type AnalysisRequest,
   type InputProcessing,
   type MicPermission,
+  NO_ANALYSIS,
   PermissionDeniedError,
   type PitchFrame,
   type PitchSource,
@@ -37,6 +39,7 @@ interface Session {
 export function createMicrophoneSource(): PitchSource {
   let session: Session | null = null;
   let inputProcessing: InputProcessing | null = null;
+  let analysisRequest: AnalysisRequest = NO_ANALYSIS;
 
   function release(endedSession: Session) {
     endedSession.cancelled = true;
@@ -88,6 +91,7 @@ export function createMicrophoneSource(): PitchSource {
       node.port.onmessage = (event: MessageEvent<AnalysisMessage>) => {
         onFrame({ ...event.data, sampleRate, time: performance.now() });
       };
+      node.port.postMessage(analysisRequest);
       microphone.connect(node);
       // The node outputs silence; connecting it to the speakers makes every
       // browser actually run it.
@@ -97,6 +101,11 @@ export function createMicrophoneSource(): PitchSource {
 
     inputProcessing() {
       return inputProcessing;
+    },
+
+    requestAnalysis(request) {
+      analysisRequest = request;
+      session?.node?.port.postMessage(request);
     },
 
     stop() {

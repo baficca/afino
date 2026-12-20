@@ -6,7 +6,8 @@ import { createYinDetector } from "../dsp/yin";
 import { type AnalysisMessage, PITCH_PROCESSOR_NAME } from "./analysis-message";
 import { ENGINE } from "./engine-settings";
 import { createOnsetDetector, rootMeanSquare } from "./onset";
-import { createPeriodTracker } from "./period-tracker";
+import { createPeriodTracker, type TrackedResult } from "./period-tracker";
+import { type AnalysisRequest, NO_ANALYSIS, type YinAnalysis } from "./types";
 
 // Globals of the AudioWorklet scope, which TypeScript's DOM types don't include.
 declare const sampleRate: number;
@@ -16,17 +17,18 @@ declare class AudioWorkletProcessor {
 declare function registerProcessor(name: string, processorConstructor: new () => AudioWorkletProcessor): void;
 
 class PitchProcessor extends AudioWorkletProcessor {
-  private readonly tracker = createPeriodTracker(
-    createYinDetector({
-      bufferSize: ENGINE.bufferSize,
-      sampleRate,
-      minFrequency: ENGINE.minFrequency,
-      maxFrequency: ENGINE.maxFrequency,
-      threshold: ENGINE.yinThreshold,
-      trackingThreshold: ENGINE.yinTrackingThreshold,
-    }),
-    { trackingStartsAfter: ENGINE.trackingStartsAfter, multiplePeriodTolerance: ENGINE.multiplePeriodTolerance },
-  );
+  private readonly detector = createYinDetector({
+    bufferSize: ENGINE.bufferSize,
+    sampleRate,
+    minFrequency: ENGINE.minFrequency,
+    maxFrequency: ENGINE.maxFrequency,
+    threshold: ENGINE.yinThreshold,
+    trackingThreshold: ENGINE.yinTrackingThreshold,
+  });
+  private readonly tracker = createPeriodTracker(this.detector, {
+    trackingStartsAfter: ENGINE.trackingStartsAfter,
+    multiplePeriodTolerance: ENGINE.multiplePeriodTolerance,
+  });
   private readonly onsetDetector = createOnsetDetector({
     riseRatio: ENGINE.onsetRiseRatio,
     minimumLevel: ENGINE.onsetMinimumLevel,
@@ -42,6 +44,15 @@ class PitchProcessor extends AudioWorkletProcessor {
   private totalSamples = 0;
   /** Sample count when the current sound started. */
   private onsetAtSample = 0;
+  /** Which analysis data the main thread wants with each reading. */
+  private analysisRequest: AnalysisRequest = NO_ANALYSIS;
+
+  constructor() {
+    super();
+    this.port.onmessage = (event: MessageEvent<AnalysisRequest>) => {
+      this.analysisRequest = event.data;
+    };
+  }
 
   process(inputs: Float32Array[][]): boolean {
     // Mono: the first channel of the first input. It's missing while the
@@ -71,16 +82,34 @@ class PitchProcessor extends AudioWorkletProcessor {
     if (this.onsetDetector.isOnset(rootMeanSquare(newestSamples))) this.onsetAtSample = this.totalSamples;
 
     const sinceOnset = (this.totalSamples - this.onsetAtSample) / sampleRate;
-    const { frequency, confidence } = this.tracker.detect(this.window, sinceOnset);
+    const result = this.tracker.detect(this.window, sinceOnset);
+    const samples = this.window.slice();
     const message: AnalysisMessage = {
-      frequency,
-      confidence,
+      frequency: result.frequency,
+      confidence: result.confidence,
       level: rootMeanSquare(this.window),
       sinceOnset,
-      samples: this.window.slice(),
+      samples,
     };
-    // Transferring hands the copy's memory over instead of cloning it again.
-    this.port.postMessage(message, [message.samples.buffer]);
+    const transferred: ArrayBuffer[] = [samples.buffer];
+    if (this.analysisRequest.yin) {
+      const normalizedDifference = Float32Array.from(this.detector.normalizedDifference);
+      message.yin = this.yinAnalysis(result, normalizedDifference);
+      transferred.push(normalizedDifference.buffer);
+    }
+    // Transferring hands the copies' memory over instead of cloning them again.
+    this.port.postMessage(message, transferred);
+  }
+
+  /** `normalizedDifference` is a copy of the detector's CMNDF: single precision is plenty for drawing, and halves it. */
+  private yinAnalysis(result: TrackedResult, normalizedDifference: Float32Array): YinAnalysis {
+    return {
+      normalizedDifference,
+      minLag: this.detector.minLag,
+      threshold: ENGINE.yinThreshold,
+      period: result.period,
+      followsString: result.followsString,
+    };
   }
 
   /** Copies the ring buffer into `window`, oldest sample first. */

@@ -16,7 +16,30 @@ export interface PitchFrame {
   sampleRate: number;
   /** Timestamp in ms, on the `performance.now()` clock. */
   time: number;
+  /** What YIN saw, for the "See the algorithm" drawer. Only present while requested. */
+  yin?: YinAnalysis;
 }
+
+/** YIN's view of the analysis window. */
+export interface YinAnalysis {
+  /** The CMNDF, indexed by lag in samples (0…longest lag examined). */
+  normalizedDifference: Float32Array;
+  /** Shortest lag examined, in samples: the highest frequency YIN looks for. */
+  minLag: number;
+  /** YIN's absolute threshold on the CMNDF. */
+  threshold: number;
+  /** The chosen period in samples, between lags, or null when no dip was chosen. */
+  period: number | null;
+  /** Whether the dip was picked near the string being followed, with a looser threshold. */
+  followsString: boolean;
+}
+
+/** Which analysis data the UI wants with each frame. Copying it has a cost, so it's off by default. */
+export interface AnalysisRequest {
+  yin: boolean;
+}
+
+export const NO_ANALYSIS: AnalysisRequest = { yin: false };
 
 export type MicPermission = "granted" | "prompt" | "denied";
 
@@ -46,4 +69,6 @@ export interface PitchSource {
   stop(): void;
   /** The microphone's voice filters once started, or null before that. */
   inputProcessing(): InputProcessing | null;
+  /** Asks for analysis data with the frames from now on, including after a restart. */
+  requestAnalysis(request: AnalysisRequest): void;
 }

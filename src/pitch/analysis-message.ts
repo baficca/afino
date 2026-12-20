@@ -1,3 +1,5 @@
+import type { YinAnalysis } from "./types";
+
 /** What the AudioWorklet posts to the main thread after each analysis. */
 export interface AnalysisMessage {
   frequency: number | null;
@@ -8,6 +10,8 @@ export interface AnalysisMessage {
   sinceOnset: number;
   /** A copy of the analysis window, oldest sample first. */
   samples: Float32Array;
+  /** Present while the main thread asks for it (an `AnalysisRequest` posted to the worklet). */
+  yin?: YinAnalysis;
 }
 
 /** Name the processor is registered under, shared by both sides. */
