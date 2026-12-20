@@ -1,0 +1,18 @@
+// Analysis settings for the real pitch source (spec §11). Shared by the
+// AudioWorklet and the tests, so the tests check the values that ship.
+
+export const ENGINE = {
+  /** Samples in each analysis window: about 85 ms at 48 kHz. */
+  bufferSize: 4096,
+  /** Samples between readings: about 21 ms at 48 kHz. */
+  samplesBetweenReadings: 1024,
+  /** Detection range, in Hz. B0 on a 5-string bass is 30.87 Hz. */
+  minFrequency: 30,
+  maxFrequency: 1500,
+  /** YIN's absolute threshold on the CMNDF. */
+  yinThreshold: 0.15,
+  /** A sound starts when the level of the newest samples jumps by at least this factor… */
+  onsetRiseRatio: 2,
+  /** …and ends up at least this loud (RMS), so noise flickering near silence doesn't count. */
+  onsetMinimumLevel: 0.005,
+} as const;
