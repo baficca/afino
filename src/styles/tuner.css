@@ -1,0 +1,358 @@
+/* Immersive hero (spec §5) */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem max(2.5rem, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.hero-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ top */
+.top {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "brand controls how";
+  align-items: center;
+  gap: 2rem;
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+
+  & .brand {
+    grid-area: brand;
+  }
+
+  & .controls {
+    grid-area: controls;
+  }
+}
+
+@media (max-width: 640px) {
+  .top {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand how"
+      "controls controls";
+    row-gap: 0.75rem;
+  }
+}
+
+.brand {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------- center */
+.center {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2.5rem;
+  padding-block: 2rem;
+}
+
+.ring {
+  position: relative;
+  width: min(78vw, 360px);
+  aspect-ratio: 1;
+
+  & svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  & .track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 2;
+    transition: stroke-dasharray 300ms;
+  }
+
+  /* The volume indicator */
+  & .halo {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1;
+    opacity: 0.08;
+    transition:
+      stroke-width 80ms linear,
+      opacity 80ms linear;
+  }
+
+  /* Closes over the track when the note settles */
+  & .closed {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 3;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    rotate: -90deg;
+    transform-origin: 150px 150px;
+    transition:
+      stroke-dashoffset 600ms var(--ease-out),
+      filter 600ms;
+  }
+
+  & .deviation {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: opacity 200ms;
+  }
+
+  & .target {
+    stroke: var(--foreground);
+    stroke-width: 2;
+    transition: opacity 300ms;
+  }
+}
+
+.readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  transition: opacity 120ms linear;
+}
+
+.note {
+  font-size: clamp(5rem, 22vw, 8rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  transition: color 300ms;
+
+  & sub {
+    font-size: 0.3em;
+    color: var(--muted);
+    vertical-align: baseline;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+}
+
+.note.empty {
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 0.5;
+}
+
+.solfege {
+  color: var(--muted);
+  min-height: 1.4em;
+  margin-top: 0.3rem;
+}
+
+.meta {
+  display: flex;
+  gap: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  min-height: 1.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------- settled */
+.hero.settled {
+  & .ring .closed {
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 8px var(--primary));
+  }
+
+  & .ring .deviation {
+    opacity: 0;
+  }
+
+  & .note {
+    color: var(--primary-tint);
+    animation: pulse 500ms var(--ease-out);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    scale: 1.06;
+  }
+}
+
+/* ---------------------------------------------------------- overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  text-align: center;
+
+  & strong {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}
+
+.start-button {
+  background: var(--primary);
+  color: var(--background);
+  border: 0;
+  border-radius: 999px;
+  padding: 1rem 1.8rem;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    scale 200ms var(--ease-out),
+    box-shadow 200ms,
+    opacity 200ms;
+
+  &:hover {
+    scale: 1.03;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+    scale: 1;
+  }
+
+  &.ghost {
+    background: none;
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    padding: 0.7rem 1.4rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------------------------------------------------------- strings */
+.strings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 1.4rem;
+  transition: opacity 300ms;
+
+  &:empty {
+    display: none;
+  }
+
+  & li {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: color 200ms;
+
+    & i {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1.5px solid currentColor;
+      transition:
+        scale 200ms var(--ease-out),
+        background 200ms,
+        border-color 200ms;
+    }
+
+    & sub {
+      font-size: 0.7em;
+      vertical-align: baseline;
+    }
+
+    &.active {
+      color: var(--foreground);
+
+      & i {
+        scale: 1.5;
+      }
+    }
+
+    &.tuned i {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+  }
+}
+
+.hint {
+  margin: -1rem 0 0;
+  max-width: 34ch;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+  min-height: 1.3em;
+}
+
+/* ---------------------------------------------------------- states */
+.hero[data-state="idle"],
+.hero[data-state="starting"] {
+  & .overlay-idle {
+    display: grid;
+  }
+}
+
+.hero[data-state="denied"] {
+  & .overlay-denied {
+    display: grid;
+  }
+
+  & .ring .track {
+    stroke-dasharray: 3 6;
+  }
+}
+
+.hero:is([data-state="idle"], [data-state="starting"], [data-state="denied"]) {
+  & .readout {
+    opacity: 0;
+  }
+
+  & .strings {
+    opacity: 0.4;
+  }
+
+  & .ring .target {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero:is([data-state="idle"], [data-state="starting"]) .ring .halo {
+    animation: breathe 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    stroke-width: 1;
+    opacity: 0.08;
+  }
+
+  50% {
+    stroke-width: 8;
+    opacity: 0.18;
+  }
+}
