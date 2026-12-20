@@ -1,0 +1,36 @@
+// The contract between whatever produces pitch readings (the simulator in
+// phase 1, the AudioWorklet with YIN in phase 2) and the UI. The UI knows
+// nothing about audio: it only consumes frames.
+
+export interface PitchFrame {
+  /** Detected fundamental in Hz, or null when there's no reliable pitch. */
+  frequency: number | null;
+  /** Signal level (RMS of the analysis window, 0–1). */
+  level: number;
+  /** Detector confidence, 0–1. */
+  confidence: number;
+  /** Seconds since the current sound started (onset). */
+  sinceOnset: number;
+  /** Latest window of samples, for the background wave. */
+  samples: Float32Array;
+  sampleRate: number;
+  /** Timestamp in ms, on the `performance.now()` clock. */
+  time: number;
+}
+
+export type MicPermission = "granted" | "prompt" | "denied";
+
+export class PermissionDeniedError extends Error {
+  constructor() {
+    super("Microphone permission denied");
+    this.name = "PermissionDeniedError";
+  }
+}
+
+export interface PitchSource {
+  /** Current permission, without prompting. */
+  permission(): Promise<MicPermission>;
+  /** Starts producing frames. Rejects with PermissionDeniedError when denied. */
+  start(onFrame: (frame: PitchFrame) => void): Promise<void>;
+  stop(): void;
+}
