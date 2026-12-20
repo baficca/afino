@@ -1,5 +1,5 @@
 import { pt } from "./i18n/pt";
-import { createSimulatedSource } from "./pitch/simulated";
+import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
 import { createDisplayModel, type DisplayState } from "./tuner/display";
 import { presetById } from "./tuner/presets";
@@ -16,11 +16,7 @@ const hero = document.querySelector<HTMLElement>(".hero") as HTMLElement;
 const announcer = document.querySelector<HTMLElement>("[data-announcer]") as HTMLElement;
 const waveCanvas = hero.querySelector<HTMLCanvasElement>(".hero-wave") as HTMLCanvasElement;
 
-// Phase 2 swaps this for the microphone source; nothing else changes.
-const pitchSource = createSimulatedSource(() => ({
-  strings: currentPreset().strings,
-  a4Frequency: settings.a4Frequency,
-}));
+const pitchSource = createMicrophoneSource();
 const displayModel = createDisplayModel(() => ({ preset: currentPreset(), a4Frequency: settings.a4Frequency }));
 const view = createTunerView(hero, announcer, text);
 
@@ -50,6 +46,8 @@ let state: TunerState = "idle";
 let latestFrame: PitchFrame | null = null;
 let latestDisplay: DisplayState | null = null;
 let animationFrameId = 0;
+/** Counts calls to start() and stop(), so a start that finishes after a stop is ignored. */
+let startAttempt = 0;
 
 function setState(nextState: TunerState) {
   state = nextState;
@@ -66,23 +64,28 @@ function setState(nextState: TunerState) {
 async function start() {
   if (state === "starting" || state === "active") return;
   setState("starting");
+  const attempt = ++startAttempt;
   try {
     await pitchSource.start((frame) => {
       latestFrame = frame;
       latestDisplay = displayModel.update(frame);
     });
+    // Stopped (tab hidden) while the microphone was still starting.
+    if (attempt !== startAttempt) return;
     hero.classList.add("tap-to-start");
     setState("active");
     animationFrameId = requestAnimationFrame(renderLoop);
   } catch (error) {
+    if (attempt !== startAttempt) return;
     if (!(error instanceof PermissionDeniedError)) console.error(error);
     setState("denied");
   }
 }
 
 function stop() {
+  startAttempt++;
   pitchSource.stop();
-  if (state === "active") setState("idle");
+  if (state === "active" || state === "starting") setState("idle");
 }
 
 /** Frames arrive at the audio rate; the screen is drawn at the display's refresh rate. */

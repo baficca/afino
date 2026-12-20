@@ -1,4 +1,4 @@
-// The contract between whatever produces pitch readings (the simulator in
+// The contract between whatever produces pitch readings (a simulator in
 // phase 1, the AudioWorklet with YIN in phase 2) and the UI. The UI knows
 // nothing about audio: it only consumes frames.
 
