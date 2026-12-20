@@ -25,6 +25,12 @@ export const ENGINE = {
   trackingStartsAfter: 0.1,
   /** How close a period must be to a whole multiple of the tracked one to count as one (fraction of it). */
   multiplePeriodTolerance: 0.03,
+  /**
+   * The spectrum for the "Compare with FFT" tab is computed with an FFT this
+   * many times longer than the window, padded with zeros, so its curve is
+   * drawn smooth (about 2.9 Hz between points at 48 kHz).
+   */
+  spectrumZeroPadding: 4,
   /** A sound starts when the level of the newest samples jumps by at least this factor… */
   onsetRiseRatio: 2,
   /** …and ends up at least this loud (RMS), so noise flickering near silence doesn't count. */
