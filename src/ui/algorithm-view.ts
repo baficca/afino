@@ -4,11 +4,13 @@
 import type { UiText } from "../i18n/pt";
 import type { PitchFrame } from "../pitch/types";
 import type { AlgorithmTab } from "../tuner/settings";
+import { createCmndfChart } from "./charts/cmndf-chart";
 import { createPeriodChart } from "./charts/period-chart";
 
 export function createAlgorithmView(drawer: HTMLElement, text: UiText) {
   const canvas = (selector: string) => drawer.querySelector<HTMLCanvasElement>(selector) as HTMLCanvasElement;
   const drawPeriodChart = createPeriodChart(canvas(".period-chart"), text);
+  const drawCmndfChart = createCmndfChart(canvas(".cmndf-chart"), text);
 
   let lastFrame: PitchFrame | null = null;
   let lastTab: AlgorithmTab | null = null;
@@ -22,6 +24,7 @@ export function createAlgorithmView(drawer: HTMLElement, text: UiText) {
     lastTab = tab;
     if (tab === "yin") {
       drawPeriodChart(frame);
+      drawCmndfChart(frame);
     }
   };
 }

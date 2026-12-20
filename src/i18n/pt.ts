@@ -28,6 +28,12 @@ export const pt = {
   charts: {
     notListening: "Comece a afinar para ver ao vivo",
     onePeriod: (milliseconds: string) => `1 período · ${milliseconds} ms`,
+    shift: "deslocamento →",
+    threshold: "limiar",
+    dip: (frequency: string) => `vale → ${frequency} Hz`,
+    /** The dip was picked near the string being followed, where a looser threshold applies. */
+    followingString: (frequency: string) => `seguindo a corda → ${frequency} Hz`,
+    noDip: "nenhum vale abaixo do limiar · sem nota",
   },
 };
 
