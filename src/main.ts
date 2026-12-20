@@ -5,6 +5,7 @@ import { createDisplayModel, type DisplayState } from "./tuner/display";
 import { presetById } from "./tuner/presets";
 import { loadSettings, saveSettings } from "./tuner/settings";
 import { mountControls } from "./ui/controls";
+import { createDebugOverlay, isDebugEnabled } from "./ui/debug-overlay";
 import { createTunerView, type TunerState } from "./ui/tuner-view";
 import { drawWave } from "./ui/wave";
 
@@ -19,6 +20,7 @@ const waveCanvas = hero.querySelector<HTMLCanvasElement>(".hero-wave") as HTMLCa
 const pitchSource = createMicrophoneSource();
 const displayModel = createDisplayModel(() => ({ preset: currentPreset(), a4Frequency: settings.a4Frequency }));
 const view = createTunerView(hero, announcer, text);
+const debugOverlay = isDebugEnabled() ? createDebugOverlay() : null;
 
 const controls = mountControls({
   root: hero,
@@ -69,6 +71,7 @@ async function start() {
     await pitchSource.start((frame) => {
       latestFrame = frame;
       latestDisplay = displayModel.update(frame);
+      debugOverlay?.update(frame, settings.a4Frequency, pitchSource.inputProcessing());
     });
     // Stopped (tab hidden) while the microphone was still starting.
     if (attempt !== startAttempt) return;
