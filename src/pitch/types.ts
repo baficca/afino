@@ -18,6 +18,8 @@ export interface PitchFrame {
   time: number;
   /** What YIN saw, for the "See the algorithm" drawer. Only present while requested. */
   yin?: YinAnalysis;
+  /** The window's spectrum, for the "Compare with FFT" tab. Only present while requested. */
+  spectrum?: SpectrumAnalysis;
 }
 
 /** YIN's view of the analysis window. */
@@ -34,12 +36,23 @@ export interface YinAnalysis {
   followsString: boolean;
 }
 
+/** The analysis window's spectrum. */
+export interface SpectrumAnalysis {
+  /** Strength of each frequency from 0 Hz, entry k being k × binWidth Hz. */
+  magnitudes: Float32Array;
+  /** Hz between neighbouring entries of `magnitudes`. */
+  binWidth: number;
+  /** Frequency of the tallest peak in the detection range, in Hz: the naive FFT answer. Null in silence. */
+  tallestPeak: number | null;
+}
+
 /** Which analysis data the UI wants with each frame. Copying it has a cost, so it's off by default. */
 export interface AnalysisRequest {
   yin: boolean;
+  spectrum: boolean;
 }
 
-export const NO_ANALYSIS: AnalysisRequest = { yin: false };
+export const NO_ANALYSIS: AnalysisRequest = { yin: false, spectrum: false };
 
 export type MicPermission = "granted" | "prompt" | "denied";
 

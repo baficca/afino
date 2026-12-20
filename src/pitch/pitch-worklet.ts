@@ -2,12 +2,13 @@
 // and, every ENGINE.samplesBetweenReadings samples, runs YIN on it and posts
 // the result to the main thread.
 
+import { createSpectrumAnalyzer } from "../dsp/spectrum";
 import { createYinDetector } from "../dsp/yin";
 import { type AnalysisMessage, PITCH_PROCESSOR_NAME } from "./analysis-message";
 import { ENGINE } from "./engine-settings";
 import { createOnsetDetector, rootMeanSquare } from "./onset";
 import { createPeriodTracker, type TrackedResult } from "./period-tracker";
-import { type AnalysisRequest, NO_ANALYSIS, type YinAnalysis } from "./types";
+import { type AnalysisRequest, NO_ANALYSIS, type SpectrumAnalysis, type YinAnalysis } from "./types";
 
 // Globals of the AudioWorklet scope, which TypeScript's DOM types don't include.
 declare const sampleRate: number;
@@ -28,6 +29,13 @@ class PitchProcessor extends AudioWorkletProcessor {
   private readonly tracker = createPeriodTracker(this.detector, {
     trackingStartsAfter: ENGINE.trackingStartsAfter,
     multiplePeriodTolerance: ENGINE.multiplePeriodTolerance,
+  });
+  /** Runs only while the "Compare with FFT" tab is visible. */
+  private readonly spectrumAnalyzer = createSpectrumAnalyzer({
+    bufferSize: ENGINE.bufferSize,
+    sampleRate,
+    maxFrequency: ENGINE.maxFrequency,
+    zeroPaddingFactor: ENGINE.spectrumZeroPadding,
   });
   private readonly onsetDetector = createOnsetDetector({
     riseRatio: ENGINE.onsetRiseRatio,
@@ -97,6 +105,12 @@ class PitchProcessor extends AudioWorkletProcessor {
       message.yin = this.yinAnalysis(result, normalizedDifference);
       transferred.push(normalizedDifference.buffer);
     }
+    if (this.analysisRequest.spectrum) {
+      this.spectrumAnalyzer.analyze(this.window);
+      const magnitudes = this.spectrumAnalyzer.magnitudes.slice();
+      message.spectrum = this.spectrumAnalysis(magnitudes);
+      transferred.push(magnitudes.buffer);
+    }
     // Transferring hands the copies' memory over instead of cloning them again.
     this.port.postMessage(message, transferred);
   }
@@ -109,6 +123,15 @@ class PitchProcessor extends AudioWorkletProcessor {
       threshold: ENGINE.yinThreshold,
       period: result.period,
       followsString: result.followsString,
+    };
+  }
+
+  /** `magnitudes` is a copy of the analyzer's, which is reused on the next reading. */
+  private spectrumAnalysis(magnitudes: Float32Array): SpectrumAnalysis {
+    return {
+      magnitudes,
+      binWidth: this.spectrumAnalyzer.binWidth,
+      tallestPeak: this.spectrumAnalyzer.tallestPeak(ENGINE.minFrequency),
     };
   }
 
