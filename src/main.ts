@@ -7,6 +7,7 @@ import { loadSettings, saveSettings } from "./tuner/settings";
 import { createAlgorithmDrawer } from "./ui/algorithm-drawer";
 import { mountControls } from "./ui/controls";
 import { createDebugOverlay, isDebugEnabled } from "./ui/debug-overlay";
+import { drawTeaser } from "./ui/teaser";
 import { createTunerView, type TunerState } from "./ui/tuner-view";
 import { drawWave } from "./ui/wave";
 
@@ -17,6 +18,7 @@ const currentPreset = () => presetById(settings.preset);
 const hero = document.querySelector<HTMLElement>(".hero") as HTMLElement;
 const announcer = document.querySelector<HTMLElement>("[data-announcer]") as HTMLElement;
 const waveCanvas = hero.querySelector<HTMLCanvasElement>(".hero-wave") as HTMLCanvasElement;
+const teaserCanvas = hero.querySelector<HTMLCanvasElement>(".teaser") as HTMLCanvasElement;
 
 const pitchSource = createMicrophoneSource();
 const displayModel = createDisplayModel(() => ({ preset: currentPreset(), a4Frequency: settings.a4Frequency }));
@@ -44,7 +46,7 @@ const controls = mountControls({
 });
 view.setPreset(currentPreset());
 
-createAlgorithmDrawer({
+const algorithmDrawer = createAlgorithmDrawer({
   drawer: document.querySelector<HTMLElement>(".algorithm-drawer") as HTMLElement,
   openButton: hero.querySelector<HTMLButtonElement>(".algorithm-button") as HTMLButtonElement,
   initialTab: settings.algorithmTab,
@@ -75,6 +77,7 @@ function setState(nextState: TunerState) {
     latestFrame = null;
     latestDisplay = null;
     drawWave(waveCanvas, null, 0);
+    drawTeaser(teaserCanvas, null, 0);
   }
 }
 
@@ -109,7 +112,11 @@ function stop() {
 /** Frames arrive at the audio rate; the screen is drawn at the display's refresh rate. */
 function renderLoop(now: number) {
   if (latestDisplay) view.render(latestDisplay, now);
-  drawWave(waveCanvas, latestFrame?.samples ?? null, latestFrame?.sampleRate ?? 0);
+  const samples = latestFrame?.samples ?? null;
+  const sampleRate = latestFrame?.sampleRate ?? 0;
+  drawWave(waveCanvas, samples, sampleRate);
+  // With the drawer closed, only the background and the teaser are drawn (spec §5).
+  if (!algorithmDrawer.isOpen()) drawTeaser(teaserCanvas, samples, sampleRate);
   animationFrameId = requestAnimationFrame(renderLoop);
 }
 
@@ -124,6 +131,11 @@ hero.addEventListener("click", (event) => {
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
+});
+
+// The still teaser is drawn once, so it's redrawn in the new colors when the theme changes.
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (state !== "active") drawTeaser(teaserCanvas, null, 0);
 });
 
 setState("idle");

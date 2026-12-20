@@ -39,7 +39,7 @@ export function drawWave(canvas: HTMLCanvasElement, samples: Float32Array | null
 }
 
 /** Index of the first sample where the wave goes from negative to non-negative, or 0. */
-function findRisingZeroCrossing(samples: Float32Array, searchLimit: number): number {
+export function findRisingZeroCrossing(samples: Float32Array, searchLimit: number): number {
   for (let index = 1; index < searchLimit; index++) {
     const previous = samples[index - 1] as number;
     const current = samples[index] as number;

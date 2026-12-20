@@ -28,6 +28,11 @@
   &[aria-expanded="true"] {
     border-color: var(--primary);
   }
+
+  & .teaser {
+    width: 36px;
+    height: 16px;
+  }
 }
 
 /* Mobile first: a bottom sheet. */
