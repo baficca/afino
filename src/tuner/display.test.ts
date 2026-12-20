@@ -38,9 +38,15 @@ function feed(model: ReturnType<typeof createModel>, frequency: number, startTim
   return state;
 }
 
+/** Feeds just enough readings in a row for a note to be confirmed; returns the last state. */
+function confirm(model: ReturnType<typeof createModel>, frequency: number, startTime: number) {
+  const lastTime = startTime + (DISPLAY.readingsToConfirmNote - 1) * MS_BETWEEN_READINGS;
+  return feed(model, frequency, startTime, lastTime);
+}
+
 describe("display model", () => {
   it("shows the target string and its deviation", () => {
-    const state = createModel().update(makeFrame(0, detune(A2_FREQUENCY, 12)));
+    const state = confirm(createModel(), detune(A2_FREQUENCY, 12), 0);
     expect(state.status).toBe("reading");
     expect(state.note?.letter).toBe("A");
     expect(state.stringIndex).toBe(A_STRING_INDEX);
@@ -67,11 +73,30 @@ describe("display model", () => {
     expect(state.cents).toBeCloseTo(10, 1);
   });
 
+  it("waits for a note to repeat before showing it", () => {
+    const model = createModel();
+    const readingsBeforeConfirmation = DISPLAY.readingsToConfirmNote - 1;
+    const lastUnconfirmedTime = (readingsBeforeConfirmation - 1) * MS_BETWEEN_READINGS;
+    const state = feed(model, A2_FREQUENCY, 0, lastUnconfirmedTime);
+    expect(state.note).toBeNull();
+  });
+
+  it("ignores a stray reading of another note", () => {
+    const model = createModel();
+    feed(model, detune(A2_FREQUENCY, 10), 0, 200);
+    // E4 is the 3rd harmonic of A2: a classic misreading when the A string rings in sympathy.
+    const E4_FREQUENCY = frequencyOfMidiNumber(parseNoteName("E4"), 440);
+    model.update(makeFrame(220, E4_FREQUENCY));
+    const state = model.update(makeFrame(240, detune(A2_FREQUENCY, 10)));
+    expect(state.note?.letter).toBe("A");
+    expect(state.cents).toBeCloseTo(10, 1);
+  });
+
   it("settles after staying in the zone and marks the string as tuned", () => {
     const model = createModel();
-    const firstReading = model.update(makeFrame(0, detune(A2_FREQUENCY, 1)));
-    expect(firstReading.settled).toBe(false);
-    const state = feed(model, detune(A2_FREQUENCY, 1), MS_BETWEEN_READINGS, DISPLAY.settleAfter);
+    const confirmedReading = confirm(model, detune(A2_FREQUENCY, 1), 0);
+    expect(confirmedReading.settled).toBe(false);
+    const state = feed(model, detune(A2_FREQUENCY, 1), MS_BETWEEN_READINGS * DISPLAY.readingsToConfirmNote, 600);
     expect(state.settled).toBe(true);
     expect(state.tunedStrings.has(A_STRING_INDEX)).toBe(true);
   });
@@ -83,20 +108,21 @@ describe("display model", () => {
 
   it("holds and fades the last note, then returns to listening", () => {
     const model = createModel();
-    model.update(makeFrame(0, A2_FREQUENCY));
-    const halfway = model.update(makeFrame(DISPLAY.holdDuration / 2, null));
+    confirm(model, A2_FREQUENCY, 0);
+    const lastReadingTime = (DISPLAY.readingsToConfirmNote - 1) * MS_BETWEEN_READINGS;
+    const halfway = model.update(makeFrame(lastReadingTime + DISPLAY.holdDuration / 2, null));
     expect(halfway.status).toBe("holding");
     expect(halfway.note?.letter).toBe("A");
     expect(halfway.opacity).toBeCloseTo(0.5, 2);
-    const afterHold = model.update(makeFrame(DISPLAY.holdDuration + 1, null));
+    const afterHold = model.update(makeFrame(lastReadingTime + DISPLAY.holdDuration + 1, null));
     expect(afterHold.status).toBe("listening");
     expect(afterHold.note).toBeNull();
   });
 
-  it("lets a new note take over immediately", () => {
+  it("lets a confirmed new note take over without the old smoothing", () => {
     const model = createModel("chromatic");
-    model.update(makeFrame(0, detune(A2_FREQUENCY, 20)));
-    const state = model.update(makeFrame(MS_BETWEEN_READINGS, D3_FREQUENCY));
+    confirm(model, detune(A2_FREQUENCY, 20), 0);
+    const state = confirm(model, D3_FREQUENCY, 100);
     expect(state.note?.letter).toBe("D");
     expect(state.cents).toBeCloseTo(0, 6);
   });
