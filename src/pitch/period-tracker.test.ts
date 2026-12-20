@@ -96,6 +96,25 @@ describe("period tracker", () => {
     expect(noteNameOf(result.frequency)).toBe("D3");
   });
 
+  it("moves to a new string played while the old one still rings", () => {
+    const tracker = createTracker();
+    tracker.detect(pluck("B3"), JUST_AFTER_ATTACK);
+    // E4 played without a pluck being noticed, while B3 still rings at half its
+    // volume. E4 and B3 (4:3) together repeat at 82.4 Hz, a multiple of B3's
+    // period, and B3 is no longer clear in it.
+    const HALF_PLUCKED_AMPLITUDE = PLUCKED_AMPLITUDE / 2;
+    const stillRingingB3 = harmonicWave(
+      frequencyOf("B3"),
+      PLUCKED_STRING_HARMONICS,
+      SAMPLE_RATE,
+      ENGINE.bufferSize,
+      HALF_PLUCKED_AMPLITUDE,
+      SYMPATHETIC_PHASE,
+    );
+    const result = tracker.detect(mix(pluck("E4"), stillRingingB3), WHILE_RINGING);
+    expect(noteNameOf(result.frequency)).toBe("E4");
+  });
+
   it("lets go of a multiple of the real period", () => {
     const tracker = createTracker();
     // Locked on A2, whose period is three times E4's: E4 lines up there too.
