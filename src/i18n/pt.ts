@@ -24,6 +24,11 @@ export const pt = {
   inTune: "afinado",
   stringLabel: (stringNumber: number) => `corda ${stringNumber}`,
   stringTuned: "afinada",
+  /** Labels on the "See the algorithm" charts, with the same vocabulary as the explanation (spec §6). */
+  charts: {
+    notListening: "Comece a afinar para ver ao vivo",
+    onePeriod: (milliseconds: string) => `1 período · ${milliseconds} ms`,
+  },
 };
 
 export type UiText = typeof pt;

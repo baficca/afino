@@ -88,7 +88,13 @@
           </div>
           <button class="drawer-close" type="button" aria-label="Fechar">✕</button>
         </div>
-        <div class="drawer-panel" role="tabpanel" id="panel-yin" aria-labelledby="tab-yin" data-tab="yin"></div>
+        <div class="drawer-panel" role="tabpanel" id="panel-yin" aria-labelledby="tab-yin" data-tab="yin">
+          <figure>
+            <figcaption class="label">Onda · o período detectado</figcaption>
+            <canvas class="period-chart" aria-hidden="true"></canvas>
+            <p class="chart-note">O trecho destacado é um período: a parte da onda que se repete. Quanto mais curto, mais aguda a nota.</p>
+          </figure>
+        </div>
         <div class="drawer-panel" role="tabpanel" id="panel-fft" aria-labelledby="tab-fft" data-tab="fft" hidden></div>
       </aside>
 

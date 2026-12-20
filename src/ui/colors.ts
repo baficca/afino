@@ -38,3 +38,9 @@ export function palette(): Palette {
   };
   return cachedPalette;
 }
+
+/** The same color with an opacity, from a computed `rgb(r, g, b)` value. */
+export function withAlpha(color: string, alpha: number): string {
+  const channels = color.match(/[\d.]+/g)?.slice(0, 3) ?? [];
+  return `rgb(${channels.join(" ")} / ${alpha})`;
+}

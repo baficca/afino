@@ -5,6 +5,7 @@ import { createDisplayModel, type DisplayState } from "./tuner/display";
 import { presetById } from "./tuner/presets";
 import { loadSettings, saveSettings } from "./tuner/settings";
 import { createAlgorithmDrawer } from "./ui/algorithm-drawer";
+import { createAlgorithmView } from "./ui/algorithm-view";
 import { mountControls } from "./ui/controls";
 import { createDebugOverlay, isDebugEnabled } from "./ui/debug-overlay";
 import { drawTeaser } from "./ui/teaser";
@@ -46,8 +47,24 @@ const controls = mountControls({
 });
 view.setPreset(currentPreset());
 
+// ------------------------------------------------------------ lifecycle
+let state: TunerState = "idle";
+let latestFrame: PitchFrame | null = null;
+let latestDisplay: DisplayState | null = null;
+let animationFrameId = 0;
+/** Counts calls to start() and stop(), so a start that finishes after a stop is ignored. */
+let startAttempt = 0;
+
+const drawerElement = document.querySelector<HTMLElement>(".algorithm-drawer") as HTMLElement;
+const renderAlgorithm = createAlgorithmView(drawerElement, text);
+
+/** While the tuner isn't listening, the render loop is stopped, so the empty charts are drawn here. */
+function renderIdleAlgorithm() {
+  if (state !== "active" && algorithmDrawer.isOpen()) renderAlgorithm(null, algorithmDrawer.activeTab());
+}
+
 const algorithmDrawer = createAlgorithmDrawer({
-  drawer: document.querySelector<HTMLElement>(".algorithm-drawer") as HTMLElement,
+  drawer: drawerElement,
   openButton: hero.querySelector<HTMLButtonElement>(".algorithm-button") as HTMLButtonElement,
   initialTab: settings.algorithmTab,
   onChange(isOpen, tab) {
@@ -57,16 +74,11 @@ const algorithmDrawer = createAlgorithmDrawer({
     }
     // The engine only computes and copies what the visible tab draws.
     pitchSource.requestAnalysis({ yin: isOpen && tab === "yin", spectrum: isOpen && tab === "fft" });
+    // The drawer's panel is laid out now that it's visible.
+    if (isOpen && state !== "active") renderAlgorithm(null, tab);
   },
 });
-
-// ------------------------------------------------------------ lifecycle
-let state: TunerState = "idle";
-let latestFrame: PitchFrame | null = null;
-let latestDisplay: DisplayState | null = null;
-let animationFrameId = 0;
-/** Counts calls to start() and stop(), so a start that finishes after a stop is ignored. */
-let startAttempt = 0;
+addEventListener("resize", renderIdleAlgorithm);
 
 function setState(nextState: TunerState) {
   state = nextState;
@@ -78,6 +90,7 @@ function setState(nextState: TunerState) {
     latestDisplay = null;
     drawWave(waveCanvas, null, 0);
     drawTeaser(teaserCanvas, null, 0);
+    renderIdleAlgorithm();
   }
 }
 
@@ -116,7 +129,8 @@ function renderLoop(now: number) {
   const sampleRate = latestFrame?.sampleRate ?? 0;
   drawWave(waveCanvas, samples, sampleRate);
   // With the drawer closed, only the background and the teaser are drawn (spec §5).
-  if (!algorithmDrawer.isOpen()) drawTeaser(teaserCanvas, samples, sampleRate);
+  if (algorithmDrawer.isOpen()) renderAlgorithm(latestFrame, algorithmDrawer.activeTab());
+  else drawTeaser(teaserCanvas, samples, sampleRate);
   animationFrameId = requestAnimationFrame(renderLoop);
 }
 
@@ -136,6 +150,7 @@ document.addEventListener("visibilitychange", () => {
 // The still teaser is drawn once, so it's redrawn in the new colors when the theme changes.
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   if (state !== "active") drawTeaser(teaserCanvas, null, 0);
+  renderIdleAlgorithm();
 });
 
 setState("idle");
