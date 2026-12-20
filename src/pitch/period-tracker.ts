@@ -42,9 +42,18 @@ export interface PeriodTrackerSettings {
   multiplePeriodTolerance: number;
 }
 
+export interface TrackedResult extends YinResult {
+  /**
+   * Whether the dip was picked near the string being followed, where the
+   * looser tracking threshold applies, rather than as plain YIN's first dip
+   * below the threshold.
+   */
+  followsString: boolean;
+}
+
 export interface PeriodTracker {
   /** Analyzes one window; `sinceOnset` is the time since the current sound started, in seconds. */
-  detect(samples: Float32Array, sinceOnset: number): YinResult;
+  detect(samples: Float32Array, sinceOnset: number): TrackedResult;
 }
 
 /** The shortest whole multiple that counts: twice the period. */
@@ -86,6 +95,9 @@ export function createPeriodTracker(detector: YinDetector, settings: PeriodTrack
     return clearest;
   }
 
+  const fromFirstDip = (result: YinResult): TrackedResult => ({ ...result, followsString: false });
+  const fromTrackedString = (result: YinResult): TrackedResult => ({ ...result, followsString: true });
+
   return {
     detect(samples, sinceOnset) {
       detector.analyze(samples);
@@ -94,7 +106,7 @@ export function createPeriodTracker(detector: YinDetector, settings: PeriodTrack
       // A new pluck: forget the previous string, and don't lock in during the attack.
       if (sinceOnset < settings.trackingStartsAfter) {
         trackedPeriod = null;
-        return plain;
+        return fromFirstDip(plain);
       }
 
       if (trackedPeriod !== null) {
@@ -105,16 +117,16 @@ export function createPeriodTracker(detector: YinDetector, settings: PeriodTrack
           if (nearTracked.period !== null) {
             // Follows the string as the peg turns.
             trackedPeriod = nearTracked.period;
-            return nearTracked;
+            return fromTrackedString(nearTracked);
           }
           if (plainIsMixture && plain.period !== null) {
             // The tracked string faded: another string in the mixture took over, or nothing clear is left.
             const newString = clearestStringIn(plain.period);
             if (newString) {
               trackedPeriod = newString.period;
-              return newString;
+              return fromTrackedString(newString);
             }
-            return { frequency: null, confidence: plain.confidence, period: null };
+            return { frequency: null, confidence: plain.confidence, period: null, followsString: false };
           }
         }
       }
@@ -122,7 +134,7 @@ export function createPeriodTracker(detector: YinDetector, settings: PeriodTrack
       // First reading after the attack, or another string now sounding.
       // Nothing found keeps the current string.
       if (plain.period !== null) trackedPeriod = plain.period;
-      return plain;
+      return fromFirstDip(plain);
     },
   };
 }

@@ -139,4 +139,14 @@ describe("period tracker", () => {
     const result = tracker.detect(pluck("A2"), JUST_AFTER_ATTACK);
     expect(noteNameOf(result.frequency)).toBe("A2");
   });
+
+  it("says when the dip was picked by following the string", () => {
+    const tracker = createTracker();
+    const afterAttack = tracker.detect(pluck("E4"), JUST_AFTER_ATTACK);
+    expect(afterAttack.followsString).toBe(false);
+    const whileRinging = tracker.detect(mix(pluck("E4"), ringingAlong("A2")), WHILE_RINGING);
+    expect(whileRinging.followsString).toBe(true);
+    const duringNextAttack = tracker.detect(pluck("A2"), DURING_ATTACK);
+    expect(duringNextAttack.followsString).toBe(false);
+  });
 });
