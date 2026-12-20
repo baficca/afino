@@ -16,6 +16,9 @@
 //   4. Parabolic interpolation: a parabola through the dip and its two
 //      neighbours finds the true bottom between two samples.
 //
+// Steps 1 and 2 run once per window in `analyze`; `firstDip` picks the dip
+// from that.
+//
 // The difference function is computed with the FFT (step 1 below), which
 // gives exactly the same numbers as the direct double loop in N·log₂(N) steps
 // instead of N·lags, so it fits in the audio thread's time budget.
@@ -47,8 +50,13 @@ export interface YinDetector {
   /** Shortest and longest lag examined, in samples. */
   readonly minLag: number;
   readonly maxLag: number;
-  /** The CMNDF of the last window, indexed by lag (0…maxLag). Overwritten on each call. */
+  /** The CMNDF of the last analyzed window, indexed by lag (0…maxLag). */
   readonly normalizedDifference: Float64Array;
+  /** Steps 1 and 2 on a new window. The dip below is picked from it. */
+  analyze(samples: Float32Array): void;
+  /** Steps 3 and 4: the first dip below the threshold. */
+  firstDip(): YinResult;
+  /** `analyze` followed by `firstDip`: plain YIN. */
   detect(samples: Float32Array): YinResult;
 }
 
@@ -81,30 +89,43 @@ export function createYinDetector(settings: YinSettings): YinDetector {
   const difference = new Float64Array(maxLag + 1);
   const normalizedDifference = new Float64Array(maxLag + 1);
 
+  /** Steps 1 and 2, filling `difference` and `normalizedDifference`. */
+  function analyze(samples: Float32Array) {
+    if (samples.length !== bufferSize) throw new Error(`YIN expects ${bufferSize} samples, got ${samples.length}`);
+    computeDifference(samples, comparisonLength, workspace, difference);
+    computeNormalizedDifference(difference, normalizedDifference);
+  }
+
+  /** Step 4, and the result for a chosen dip. */
+  function resultAt(dipLag: number): YinResult {
+    const period = refineWithParabola(difference, dipLag);
+    return {
+      frequency: sampleRate / period,
+      confidence: confidenceFromDepth(normalizedDifference[dipLag] as number),
+      period,
+    };
+  }
+
   return {
     settings,
     minLag,
     maxLag,
     normalizedDifference,
 
-    detect(samples) {
-      if (samples.length !== bufferSize) throw new Error(`YIN expects ${bufferSize} samples, got ${samples.length}`);
+    analyze,
 
-      computeDifference(samples, comparisonLength, workspace, difference);
-      computeNormalizedDifference(difference, normalizedDifference);
-
+    firstDip() {
       const dipLag = findFirstDipBelowThreshold(normalizedDifference, minLag, maxLag, threshold);
       if (dipLag === null) {
         const deepest = Math.min(...normalizedDifference.subarray(minLag, maxLag));
         return { frequency: null, confidence: confidenceFromDepth(deepest), period: null };
       }
+      return resultAt(dipLag);
+    },
 
-      const period = refineWithParabola(difference, dipLag);
-      return {
-        frequency: sampleRate / period,
-        confidence: confidenceFromDepth(normalizedDifference[dipLag] as number),
-        period,
-      };
+    detect(samples) {
+      analyze(samples);
+      return this.firstDip();
     },
   };
 }
