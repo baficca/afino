@@ -70,6 +70,17 @@ describe.each(SAMPLE_RATES)("yin at %i Hz", (sampleRate) => {
     );
   });
 
+  it.each([[[0.15, 1, 0.2, 0.4]], [[0.1, 1, 0.2, 0.4]]])(
+    "doesn't jump an octave up when the note is much weaker than its 2nd harmonic (%j)",
+    (harmonicStrengths) => {
+      // A thick nylon G string into a phone: these read as G4 without the octave check.
+      const G3_FREQUENCY = frequencyOfMidiNumber(parseNoteName("G3"), A4_FREQUENCY);
+      const result = detector.detect(harmonicWave(G3_FREQUENCY, harmonicStrengths, sampleRate, ENGINE.bufferSize));
+      expect(nearestNote(result.frequency as number, A4_FREQUENCY).note.midiNumber).toBe(parseNoteName("G3"));
+      expect(Math.abs(centsBetween(result.frequency as number, G3_FREQUENCY))).toBeLessThan(MAX_CENTS_ERROR);
+    },
+  );
+
   it("finds nothing in silence", () => {
     const result = detector.detect(new Float32Array(ENGINE.bufferSize));
     expect(result.frequency).toBeNull();

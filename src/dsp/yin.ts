@@ -13,6 +13,10 @@
 //   3. Absolute threshold: the first dip below the threshold wins, even if a
 //      later dip (a multiple of the period) is slightly deeper. That's what
 //      avoids octave errors.
+//      Octave check: when the note itself is much weaker than its 2nd
+//      harmonic (a thick nylon string into a phone), the wave almost repeats
+//      after half a period, and that dip can fall below the threshold. If
+//      the dip at twice the chosen lag is much deeper, that's the note.
 //   4. Parabolic interpolation: a parabola through the dip and its two
 //      neighbours finds the true bottom between two samples.
 //   5. Last repetition: the wave also lines up after 2, 3… periods. The
@@ -89,6 +93,14 @@ const NO_RESULT: YinResult = { frequency: null, confidence: 0, period: null };
  * pull the first dip by more than a sample.
  */
 const FIRST_PERIOD_MAX_RELATIVE_ERROR = 0.02;
+/**
+ * Octave check: the dip at twice the lag wins when it's less than this
+ * fraction of the chosen dip's depth. A real note repeats about as well
+ * after two periods as after one (a decaying string, slightly worse).
+ */
+const OCTAVE_CHECK_DEPTH_RATIO = 0.5;
+/** Dips shallower than this are already near-perfect repetitions and skip the octave check. */
+const OCTAVE_CHECK_MIN_DEPTH = 0.02;
 
 export function createYinDetector(settings: YinSettings): YinDetector {
   const { bufferSize, sampleRate, minFrequency, maxFrequency, threshold } = settings;
@@ -147,6 +159,21 @@ export function createYinDetector(settings: YinSettings): YinDetector {
     return firstPeriod;
   }
 
+  /** Step 3's octave check: `dipLag`, or twice it when the wave repeats much better there. */
+  function preferOctaveBelow(dipLag: number): number {
+    const depth = normalizedDifference[dipLag] as number;
+    if (depth < OCTAVE_CHECK_MIN_DEPTH) return dipLag;
+    const doubledLag = dipLag * 2;
+    const searchRadius = Math.ceil(doubledLag * FIRST_PERIOD_MAX_RELATIVE_ERROR);
+    const firstLag = doubledLag - searchRadius;
+    const lastLag = Math.min(maxLag - 1, doubledLag + searchRadius);
+    if (lastLag <= firstLag) return dipLag;
+    const octaveBelowLag = findDeepestLag(normalizedDifference, firstLag, lastLag);
+    const isInsideRange = octaveBelowLag > firstLag && octaveBelowLag < lastLag;
+    const isMuchDeeper = (normalizedDifference[octaveBelowLag] as number) < depth * OCTAVE_CHECK_DEPTH_RATIO;
+    return isInsideRange && isMuchDeeper ? octaveBelowLag : dipLag;
+  }
+
   /** Steps 4 and 5, and the result for a chosen dip. */
   function resultAt(dipLag: number): YinResult {
     const period = refineWithLastRepetition(refineWithParabola(difference, dipLag));
@@ -171,7 +198,7 @@ export function createYinDetector(settings: YinSettings): YinDetector {
         const deepest = Math.min(...normalizedDifference.subarray(minLag, maxLag));
         return { frequency: null, confidence: confidenceFromDepth(deepest), period: null };
       }
-      return resultAt(dipLag);
+      return resultAt(preferOctaveBelow(dipLag));
     },
 
     dipNear(expectedPeriod) {
