@@ -21,8 +21,11 @@
 //      (another string ringing, noise) nudges it by about the same amount at
 //      every repetition, so dividing shrinks the error by that number.
 //
-// Steps 1 and 2 run once per window in `analyze`; `firstDip` picks the dip
-// from that.
+// `dipNear` replaces step 3 when the period is already known from the
+// previous readings: it takes the deepest dip close to that period instead
+// of the first one below the threshold (see period-tracker.ts for why).
+// Steps 1 and 2 run once per window in `analyze`, and both ways of picking
+// a dip read from that.
 //
 // The difference function is computed with the FFT (step 1 below), which
 // gives exactly the same numbers as the direct double loop in N·log₂(N) steps
@@ -39,6 +42,12 @@ export interface YinSettings {
   maxFrequency: number;
   /** A dip in the CMNDF counts as the period when it falls below this value (0–1). */
   threshold: number;
+  /**
+   * With `dipNear`, the dip close to the expected period counts when it
+   * falls below this value. Looser than `threshold`, because another string
+   * ringing at the same time makes that dip shallower.
+   */
+  trackingThreshold: number;
 }
 
 export interface YinResult {
@@ -57,16 +66,24 @@ export interface YinDetector {
   readonly maxLag: number;
   /** The CMNDF of the last analyzed window, indexed by lag (0…maxLag). */
   readonly normalizedDifference: Float64Array;
-  /** Steps 1 and 2 on a new window. The dip below is picked from it. */
+  /** Steps 1 and 2 on a new window. The dips below are picked from it. */
   analyze(samples: Float32Array): void;
   /** Steps 3–5: the first dip below the threshold. */
   firstDip(): YinResult;
+  /**
+   * The deepest dip within a semitone of `expectedPeriod` (in samples).
+   * Frequency null when there's no clear dip in that range.
+   */
+  dipNear(expectedPeriod: number): YinResult;
   /** `analyze` followed by `firstDip`: plain YIN. */
   detect(samples: Float32Array): YinResult;
 }
 
 /** The parabola needs a neighbour on each side of the dip, so the smallest lag is 2. */
 const SMALLEST_USABLE_LAG = 2;
+/** How far `dipNear` looks around the expected period: one semitone either way. */
+const SEMITONE_RATIO = 2 ** (1 / 12);
+const NO_RESULT: YinResult = { frequency: null, confidence: 0, period: null };
 /**
  * How far off the first period may be, as a fraction of it (about 35 cents),
  * when looking for its later repetitions. Another string ringing along can
@@ -155,6 +172,19 @@ export function createYinDetector(settings: YinSettings): YinDetector {
         const deepest = Math.min(...normalizedDifference.subarray(minLag, maxLag));
         return { frequency: null, confidence: confidenceFromDepth(deepest), period: null };
       }
+      return resultAt(dipLag);
+    },
+
+    dipNear(expectedPeriod) {
+      // The neighbours on both ends must stay inside the examined lags.
+      const firstLag = Math.max(minLag, Math.floor(expectedPeriod / SEMITONE_RATIO));
+      const lastLag = Math.min(maxLag - 1, Math.ceil(expectedPeriod * SEMITONE_RATIO));
+      if (firstLag > lastLag) return NO_RESULT;
+      const dipLag = findDeepestLag(normalizedDifference, firstLag, lastLag);
+      const isInsideRange = dipLag > firstLag && dipLag < lastLag;
+      const isClearEnough = (normalizedDifference[dipLag] as number) < settings.trackingThreshold;
+      // A minimum on the edge of the range means the curve keeps falling outside it: not a dip here.
+      if (!isInsideRange || !isClearEnough) return NO_RESULT;
       return resultAt(dipLag);
     },
 

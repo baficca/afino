@@ -21,6 +21,7 @@ class PitchProcessor extends AudioWorkletProcessor {
     minFrequency: ENGINE.minFrequency,
     maxFrequency: ENGINE.maxFrequency,
     threshold: ENGINE.yinThreshold,
+    trackingThreshold: ENGINE.yinTrackingThreshold,
   });
   private readonly onsetDetector = createOnsetDetector({
     riseRatio: ENGINE.onsetRiseRatio,

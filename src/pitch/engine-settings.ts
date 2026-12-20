@@ -11,6 +11,12 @@ export const ENGINE = {
   maxFrequency: 1500,
   /** YIN's absolute threshold on the CMNDF. */
   yinThreshold: 0.15,
+  /**
+   * Threshold for the dip near the tracked period. Looser, because another
+   * string ringing along makes that dip shallower (about 0.3 when the other
+   * string is half as loud, in the tests).
+   */
+  yinTrackingThreshold: 0.4,
   /** A sound starts when the level of the newest samples jumps by at least this factor… */
   onsetRiseRatio: 2,
   /** …and ends up at least this loud (RMS), so noise flickering near silence doesn't count. */

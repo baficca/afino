@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { ENGINE } from "../pitch/engine-settings";
 import { PRESETS } from "../tuner/presets";
-import { CENTS_PER_OCTAVE, centsBetween, frequencyOfMidiNumber, nearestNote, noteFromMidiNumber } from "./notes";
-import { harmonicWave, pseudoRandomNoise } from "./test-signals";
+import {
+  CENTS_PER_OCTAVE,
+  centsBetween,
+  frequencyOfMidiNumber,
+  nearestNote,
+  noteFromMidiNumber,
+  parseNoteName,
+} from "./notes";
+import { harmonicWave, mix, pseudoRandomNoise } from "./test-signals";
 import { createYinDetector } from "./yin";
 
 const A4_FREQUENCY = 440;
@@ -26,6 +33,7 @@ function createDetector(sampleRate: number) {
     minFrequency: ENGINE.minFrequency,
     maxFrequency: ENGINE.maxFrequency,
     threshold: ENGINE.yinThreshold,
+    trackingThreshold: ENGINE.yinTrackingThreshold,
   });
 }
 
@@ -100,5 +108,59 @@ describe.each(SAMPLE_RATES)("yin at %i Hz", (sampleRate) => {
       const expected = difference / (runningSum / lag);
       expect(detector.normalizedDifference[lag]).toBeCloseTo(expected, CMNDF_TOLERANCE_DIGITS);
     }
+  });
+});
+
+describe("yin near an expected period", () => {
+  const SAMPLE_RATE = 48000;
+  const detector = createDetector(SAMPLE_RATE);
+  const E4_FREQUENCY = frequencyOfMidiNumber(parseNoteName("E4"), A4_FREQUENCY);
+  const A2_FREQUENCY = frequencyOfMidiNumber(parseNoteName("A2"), A4_FREQUENCY);
+  /** A plucked string with its harmonics, and an open string ringing along at half its strength. */
+  const PLUCKED_STRING_HARMONICS = [1, 0.5, 0.3];
+  const SYMPATHETIC_STRING_HARMONICS = [0.4, 0.6, 0.5, 0.6];
+  const SYMPATHETIC_AMPLITUDE = 0.25;
+  /** Another starting phase, so the two strings don't start in step. */
+  const SYMPATHETIC_PHASE = 1.1;
+  /** Largest error with the other string ringing along, kept under the ±3 ¢ in-tune zone by step 5. */
+  const MAX_MIXTURE_CENTS_ERROR = 2;
+
+  const pluckedE4 = harmonicWave(E4_FREQUENCY, PLUCKED_STRING_HARMONICS, SAMPLE_RATE, ENGINE.bufferSize);
+  const ringingA2 = harmonicWave(
+    A2_FREQUENCY,
+    SYMPATHETIC_STRING_HARMONICS,
+    SAMPLE_RATE,
+    ENGINE.bufferSize,
+    SYMPATHETIC_AMPLITUDE,
+    SYMPATHETIC_PHASE,
+  );
+  const e4PlusA2 = mix(pluckedE4, ringingA2);
+  const e4Period = SAMPLE_RATE / E4_FREQUENCY;
+
+  it("plain YIN reports the mixture's longer period", () => {
+    // E4 + A2 only repeats at A2's period: this is the misreading being fixed.
+    const plain = detector.detect(e4PlusA2);
+    expect(nearestNote(plain.frequency as number, A4_FREQUENCY).note.midiNumber).toBe(parseNoteName("A2"));
+  });
+
+  it("finds the plucked string near its period", () => {
+    detector.analyze(e4PlusA2);
+    const near = detector.dipNear(e4Period);
+    expect(near.frequency).not.toBeNull();
+    expect(Math.abs(centsBetween(near.frequency as number, E4_FREQUENCY))).toBeLessThan(MAX_MIXTURE_CENTS_ERROR);
+  });
+
+  it("follows a string within a semitone of the expected period", () => {
+    const QUARTER_TONE_SHARP = 50;
+    const sharpE4 = detune(E4_FREQUENCY, QUARTER_TONE_SHARP);
+    detector.analyze(harmonicWave(sharpE4, PURE_SINE, SAMPLE_RATE, ENGINE.bufferSize));
+    const near = detector.dipNear(e4Period);
+    expect(Math.abs(centsBetween(near.frequency as number, sharpE4))).toBeLessThan(MAX_CENTS_ERROR);
+  });
+
+  it("finds nothing when no string is near the expected period", () => {
+    const onlyA2 = harmonicWave(A2_FREQUENCY, PURE_SINE, SAMPLE_RATE, ENGINE.bufferSize);
+    detector.analyze(onlyA2);
+    expect(detector.dipNear(e4Period).frequency).toBeNull();
   });
 });
