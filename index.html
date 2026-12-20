@@ -100,7 +100,13 @@
             <p class="chart-note">O YIN compara a onda com uma cópia dela mesma, deslocada um pouco de cada vez. A curva mostra a diferença em cada deslocamento: onde ela cai perto de zero, a cópia se encaixa. O primeiro vale abaixo do limiar é o período da nota.</p>
           </figure>
         </div>
-        <div class="drawer-panel" role="tabpanel" id="panel-fft" aria-labelledby="tab-fft" data-tab="fft" hidden></div>
+        <div class="drawer-panel" role="tabpanel" id="panel-fft" aria-labelledby="tab-fft" data-tab="fft" hidden>
+          <figure>
+            <figcaption class="label">Espectro · o pico mais alto nem sempre é a nota</figcaption>
+            <canvas class="spectrum-chart tall" aria-hidden="true"></canvas>
+            <p class="chart-note">A força de cada frequência no som. A corda soa a nota e seus harmônicos juntos, e o pico mais alto às vezes é um harmônico, uma oitava acima. O YIN não cai nessa.</p>
+          </figure>
+        </div>
       </aside>
 
       <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-announcer></div>

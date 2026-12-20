@@ -34,6 +34,11 @@ export const pt = {
     /** The dip was picked near the string being followed, where a looser threshold applies. */
     followingString: (frequency: string) => `seguindo a corda → ${frequency} Hz`,
     noDip: "nenhum vale abaixo do limiar · sem nota",
+    frequencyAxis: "frequência →",
+    /** The naive FFT answer. */
+    tallestPeak: (frequency: string) => `pico mais alto · ${frequency} Hz`,
+    yinFrequency: (frequency: string) => `YIN · ${frequency} Hz`,
+    noNote: "sem nota",
   },
 };
 
