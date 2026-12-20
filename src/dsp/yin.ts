@@ -15,6 +15,11 @@
 //      avoids octave errors.
 //   4. Parabolic interpolation: a parabola through the dip and its two
 //      neighbours finds the true bottom between two samples.
+//   5. Last repetition: the wave also lines up after 2, 3… periods. The
+//      furthest of those dips that fits in the window is refined the same
+//      way and divided by its number of periods. Anything that nudges a dip
+//      (another string ringing, noise) nudges it by about the same amount at
+//      every repetition, so dividing shrinks the error by that number.
 //
 // Steps 1 and 2 run once per window in `analyze`; `firstDip` picks the dip
 // from that.
@@ -54,7 +59,7 @@ export interface YinDetector {
   readonly normalizedDifference: Float64Array;
   /** Steps 1 and 2 on a new window. The dip below is picked from it. */
   analyze(samples: Float32Array): void;
-  /** Steps 3 and 4: the first dip below the threshold. */
+  /** Steps 3–5: the first dip below the threshold. */
   firstDip(): YinResult;
   /** `analyze` followed by `firstDip`: plain YIN. */
   detect(samples: Float32Array): YinResult;
@@ -62,6 +67,12 @@ export interface YinDetector {
 
 /** The parabola needs a neighbour on each side of the dip, so the smallest lag is 2. */
 const SMALLEST_USABLE_LAG = 2;
+/**
+ * How far off the first period may be, as a fraction of it (about 35 cents),
+ * when looking for its later repetitions. Another string ringing along can
+ * pull the first dip by more than a sample.
+ */
+const FIRST_PERIOD_MAX_RELATIVE_ERROR = 0.02;
 
 export function createYinDetector(settings: YinSettings): YinDetector {
   const { bufferSize, sampleRate, minFrequency, maxFrequency, threshold } = settings;
@@ -96,9 +107,33 @@ export function createYinDetector(settings: YinSettings): YinDetector {
     computeNormalizedDifference(difference, normalizedDifference);
   }
 
-  /** Step 4, and the result for a chosen dip. */
+  /**
+   * Step 5: the period measured at the furthest repetition inside the window
+   * that shows a clear dip, or `firstPeriod` if none does. Another string
+   * ringing along can tilt the curve enough to hide a dip; the next closer
+   * repetition is tried then.
+   */
+  function refineWithLastRepetition(firstPeriod: number): number {
+    // The parabola at the last dip needs a neighbour on its right.
+    const mostRepetitions = Math.floor((maxLag - 1) / firstPeriod);
+    // Stays under half a period, so the search never reaches the neighbouring repetitions.
+    const largestSearchRadius = Math.floor(firstPeriod / 2) - 1;
+    for (let repetitions = mostRepetitions; repetitions >= 2; repetitions--) {
+      const expectedLag = Math.round(firstPeriod * repetitions);
+      const searchRadius = Math.min(Math.ceil(expectedLag * FIRST_PERIOD_MAX_RELATIVE_ERROR), largestSearchRadius);
+      const firstLag = Math.max(minLag, expectedLag - searchRadius);
+      const lastLag = Math.min(maxLag - 1, expectedLag + searchRadius);
+      const dipLag = findDeepestLag(difference, firstLag, lastLag);
+      // A minimum on the edge means the curve keeps falling past the range: no clear dip here.
+      const isInsideRange = dipLag > firstLag && dipLag < lastLag;
+      if (isInsideRange) return refineWithParabola(difference, dipLag) / repetitions;
+    }
+    return firstPeriod;
+  }
+
+  /** Steps 4 and 5, and the result for a chosen dip. */
   function resultAt(dipLag: number): YinResult {
-    const period = refineWithParabola(difference, dipLag);
+    const period = refineWithLastRepetition(refineWithParabola(difference, dipLag));
     return {
       frequency: sampleRate / period,
       confidence: confidenceFromDepth(normalizedDifference[dipLag] as number),
@@ -239,6 +274,15 @@ function findFirstDipBelowThreshold(
     return bottom;
   }
   return null;
+}
+
+/** The lag with the lowest value between `firstLag` and `lastLag`, inclusive. */
+function findDeepestLag(values: Float64Array, firstLag: number, lastLag: number): number {
+  let deepestLag = firstLag;
+  for (let lag = firstLag + 1; lag <= lastLag; lag++) {
+    if ((values[lag] as number) < (values[deepestLag] as number)) deepestLag = lag;
+  }
+  return deepestLag;
 }
 
 /**
