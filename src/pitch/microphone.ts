@@ -3,18 +3,28 @@
 import type { AnalysisMessage } from "./analysis-message";
 import { PITCH_PROCESSOR_NAME } from "./analysis-message";
 import pitchWorkletUrl from "./pitch-worklet.ts?worker&url";
-import { type MicPermission, PermissionDeniedError, type PitchFrame, type PitchSource } from "./types";
+import {
+  type InputProcessing,
+  type MicPermission,
+  PermissionDeniedError,
+  type PitchFrame,
+  type PitchSource,
+} from "./types";
 
 /**
  * Raw signal: the browser's voice processing would filter, gate, and
- * re-level the sound, which distorts a tuner's reading.
+ * re-level the sound, which distorts a tuner's reading. Each one is turned
+ * off. `voiceIsolation` (Safari, recent Chrome) isn't in TypeScript's types yet.
  */
-const MICROPHONE_CONSTRAINTS: MediaTrackConstraints = {
+const VOICE_PROCESSING_OFF = {
   echoCancellation: false,
   noiseSuppression: false,
   autoGainControl: false,
-  channelCount: 1,
-};
+  voiceIsolation: false,
+} as MediaTrackConstraints;
+
+const MICROPHONE_CONSTRAINTS: MediaTrackConstraints = { ...VOICE_PROCESSING_OFF, channelCount: 1 };
+const VOICE_PROCESSING_NAMES = ["echoCancellation", "noiseSuppression", "autoGainControl", "voiceIsolation"] as const;
 
 /** Everything one run of the tuner holds on to, so `stop()` can release it. */
 interface Session {
@@ -26,6 +36,7 @@ interface Session {
 
 export function createMicrophoneSource(): PitchSource {
   let session: Session | null = null;
+  let inputProcessing: InputProcessing | null = null;
 
   function release(endedSession: Session) {
     endedSession.cancelled = true;
@@ -63,6 +74,8 @@ export function createMicrophoneSource(): PitchSource {
         throw error;
       }
       if (current.cancelled) return release(current);
+      inputProcessing = await turnOffVoiceProcessing(current.stream);
+      if (current.cancelled) return release(current);
 
       // Before loading the worklet, because it may replace the context.
       const microphone = connectMicrophone(current);
@@ -82,11 +95,42 @@ export function createMicrophoneSource(): PitchSource {
       await current.context.resume();
     },
 
+    inputProcessing() {
+      return inputProcessing;
+    },
+
     stop() {
       if (session) release(session);
       session = null;
     },
   };
+}
+
+/**
+ * The constraints passed to getUserMedia are only preferences, and some
+ * browsers keep a filter on anyway. This checks what the track actually
+ * does, asks once more for anything still on, and reports the final state.
+ */
+async function turnOffVoiceProcessing(stream: MediaStream): Promise<InputProcessing> {
+  const track = stream.getAudioTracks()[0];
+  if (!track) return {};
+  const readProcessing = (): InputProcessing => {
+    const settings = track.getSettings() as Record<string, unknown>;
+    const processing: InputProcessing = {};
+    for (const name of VOICE_PROCESSING_NAMES) {
+      if (typeof settings[name] === "boolean") processing[name] = settings[name];
+    }
+    return processing;
+  };
+  const stillOn = Object.values(readProcessing()).some((isOn) => isOn);
+  if (stillOn) {
+    try {
+      await track.applyConstraints(VOICE_PROCESSING_OFF);
+    } catch {
+      // The browser can't turn it off; the reported state says so.
+    }
+  }
+  return readProcessing();
 }
 
 /**

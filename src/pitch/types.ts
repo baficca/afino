@@ -27,10 +27,23 @@ export class PermissionDeniedError extends Error {
   }
 }
 
+/**
+ * Which of the browser's voice filters are on for the microphone, as the
+ * browser reports them (a filter the browser doesn't have is left out).
+ */
+export interface InputProcessing {
+  echoCancellation?: boolean;
+  noiseSuppression?: boolean;
+  autoGainControl?: boolean;
+  voiceIsolation?: boolean;
+}
+
 export interface PitchSource {
   /** Current permission, without prompting. */
   permission(): Promise<MicPermission>;
   /** Starts producing frames. Rejects with PermissionDeniedError when denied. */
   start(onFrame: (frame: PitchFrame) => void): Promise<void>;
   stop(): void;
+  /** The microphone's voice filters once started, or null before that. */
+  inputProcessing(): InputProcessing | null;
 }
