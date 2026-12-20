@@ -10,6 +10,8 @@ This applies to tests too.
 
 # Commits
 
-Show the commit message to the user and wait for approval before committing.
+Commit in small, atomic steps: one logical change per commit (a module with its tests, a view with its stylesheet), never a whole phase or feature at once. Order the commits by dependency so each one typechecks and passes the tests on its own.
+
+Show the user the full list (message and files of each commit) and wait for approval before committing.
 
 Write messages in [Conventional Commits](https://www.conventionalcommits.org/) format: `type: description` (e.g. `feat: add tuner ring`, `docs: add README`).
