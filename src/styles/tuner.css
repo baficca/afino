@@ -3,7 +3,8 @@
   position: relative;
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  /* top row, ring, "See the algorithm" button */
+  grid-template-rows: auto 1fr auto;
   padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem max(2.5rem, env(safe-area-inset-bottom));
   overflow: hidden;
 }

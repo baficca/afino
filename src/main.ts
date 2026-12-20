@@ -4,6 +4,7 @@ import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
 import { createDisplayModel, type DisplayState } from "./tuner/display";
 import { presetById } from "./tuner/presets";
 import { loadSettings, saveSettings } from "./tuner/settings";
+import { createAlgorithmDrawer } from "./ui/algorithm-drawer";
 import { mountControls } from "./ui/controls";
 import { createDebugOverlay, isDebugEnabled } from "./ui/debug-overlay";
 import { createTunerView, type TunerState } from "./ui/tuner-view";
@@ -42,6 +43,20 @@ const controls = mountControls({
   },
 });
 view.setPreset(currentPreset());
+
+createAlgorithmDrawer({
+  drawer: document.querySelector<HTMLElement>(".algorithm-drawer") as HTMLElement,
+  openButton: hero.querySelector<HTMLButtonElement>(".algorithm-button") as HTMLButtonElement,
+  initialTab: settings.algorithmTab,
+  onChange(isOpen, tab) {
+    if (tab !== settings.algorithmTab) {
+      settings.algorithmTab = tab;
+      saveSettings(settings);
+    }
+    // The engine only computes and copies what the visible tab draws.
+    pitchSource.requestAnalysis({ yin: isOpen && tab === "yin", spectrum: isOpen && tab === "fft" });
+  },
+});
 
 // ------------------------------------------------------------ lifecycle
 let state: TunerState = "idle";

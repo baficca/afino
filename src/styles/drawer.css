@@ -1,0 +1,148 @@
+/* "See the algorithm" button and drawer (spec §5) */
+.algorithm-launcher {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+}
+
+.algorithm-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--pill);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 200ms,
+    border-color 200ms;
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &[aria-expanded="true"] {
+    border-color: var(--primary);
+  }
+}
+
+/* Mobile first: a bottom sheet. */
+.algorithm-drawer {
+  --drawer-width: 440px;
+  --drawer-margin: 1rem;
+
+  position: fixed;
+  z-index: 50;
+  inset: auto 0 0 0;
+  height: 72svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.25rem;
+  /* No top padding: the head carries it, so it can stick to the very top. */
+  padding: 0 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+  translate: 0 calc(100% + 2rem);
+  visibility: hidden;
+  transition:
+    translate 420ms var(--ease-out),
+    visibility 0s 420ms;
+
+  &.open {
+    translate: 0 0;
+    visibility: visible;
+    transition: translate 420ms var(--ease-out);
+  }
+}
+
+@media (min-width: 900px) {
+  .algorithm-drawer {
+    inset: var(--drawer-margin) var(--drawer-margin) var(--drawer-margin) auto;
+    width: var(--drawer-width);
+    height: auto;
+    border-radius: 18px;
+    translate: calc(100% + 2 * var(--drawer-margin)) 0;
+  }
+
+  /* The side sheet doesn't cover the ring: the hero makes room for it. */
+  .hero {
+    transition: padding-inline-end 420ms var(--ease-out);
+  }
+
+  body:has(.algorithm-drawer.open) .hero {
+    padding-inline-end: calc(var(--drawer-width) + 2 * var(--drawer-margin));
+  }
+}
+
+/* Tabs and close button stay at the top while the charts scroll under them. */
+.drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0 0.75rem;
+  margin-bottom: -0.75rem;
+  background: var(--background);
+}
+
+.drawer-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--pill);
+  border-radius: 999px;
+
+  & [role="tab"] {
+    border: 0;
+    background: none;
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background 200ms,
+      color 200ms;
+
+    &[aria-selected="true"] {
+      background: var(--background);
+      color: var(--foreground);
+    }
+  }
+}
+
+.drawer-close {
+  border: 0;
+  background: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--pill);
+    color: var(--foreground);
+  }
+}
+
+.drawer-panel {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+
+  &[hidden] {
+    display: none;
+  }
+}

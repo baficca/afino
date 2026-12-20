@@ -71,7 +71,25 @@
           <ol class="strings" aria-label="Cordas"></ol>
           <p class="hint"></p>
         </div>
+
+        <div class="algorithm-launcher">
+          <button class="algorithm-button" type="button" aria-controls="algorithm-drawer" aria-expanded="false">
+            Ver o algoritmo
+          </button>
+        </div>
       </section>
+
+      <aside class="algorithm-drawer" id="algorithm-drawer" aria-label="O algoritmo" inert>
+        <div class="drawer-head">
+          <div class="drawer-tabs" role="tablist" aria-label="Algoritmo">
+            <button type="button" role="tab" id="tab-yin" aria-controls="panel-yin" data-tab="yin">YIN</button>
+            <button type="button" role="tab" id="tab-fft" aria-controls="panel-fft" data-tab="fft">Comparar com FFT</button>
+          </div>
+          <button class="drawer-close" type="button" aria-label="Fechar">✕</button>
+        </div>
+        <div class="drawer-panel" role="tabpanel" id="panel-yin" aria-labelledby="tab-yin" data-tab="yin"></div>
+        <div class="drawer-panel" role="tabpanel" id="panel-fft" aria-labelledby="tab-fft" data-tab="fft" hidden></div>
+      </aside>
 
       <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-announcer></div>
     </main>
