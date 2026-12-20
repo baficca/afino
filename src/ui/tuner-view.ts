@@ -56,6 +56,9 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
   const frequencyFormat = decimalFormat(2);
   const centsFormat = decimalFormat(1);
 
+  // iOS may ask for the microphone again on every launch, so it's said up front.
+  const idleHint = isIos() ? `${text.privacy} ${text.iosPermissionNote}` : text.privacy;
+
   let state: TunerState | null = null;
   let stringItems: HTMLLIElement[] = [];
   let currentNoteName = "";
@@ -66,7 +69,7 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     if (nextState === state) return;
     state = nextState;
     hero.dataset.state = nextState;
-    hint.textContent = nextState === "denied" ? text.deniedHelp : nextState === "active" ? "" : text.privacy;
+    hint.textContent = nextState === "denied" ? text.deniedHelp : nextState === "active" ? "" : idleHint;
     for (const button of hero.querySelectorAll<HTMLButtonElement>(".start-button")) {
       button.disabled = nextState === "starting";
     }
@@ -169,6 +172,14 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
   }
 
   return { setState, setPreset, render };
+}
+
+/** iPhone, iPod, or iPad (which reports itself as a Mac with a touch screen). */
+function isIos(): boolean {
+  const isIphoneOrIpod = /iPhone|iPod/.test(navigator.userAgent);
+  const isIpad =
+    /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  return isIphoneOrIpod || isIpad;
 }
 
 /** Formats with an explicit sign and one decimal: "+3,2", "−1,0", or "0,0". */
