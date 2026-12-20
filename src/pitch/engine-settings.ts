@@ -17,6 +17,14 @@ export const ENGINE = {
    * string is half as loud, in the tests).
    */
   yinTrackingThreshold: 0.4,
+  /**
+   * Seconds after a pluck before its period is locked in for tracking. Covers
+   * the 85 ms analysis window, so it holds only the new sound, whose own
+   * string still dominates the strings ringing along with it.
+   */
+  trackingStartsAfter: 0.1,
+  /** How close a period must be to a whole multiple of the tracked one to count as one (fraction of it). */
+  multiplePeriodTolerance: 0.03,
   /** A sound starts when the level of the newest samples jumps by at least this factor… */
   onsetRiseRatio: 2,
   /** …and ends up at least this loud (RMS), so noise flickering near silence doesn't count. */

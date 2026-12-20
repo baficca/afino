@@ -6,6 +6,7 @@ import { createYinDetector } from "../dsp/yin";
 import { type AnalysisMessage, PITCH_PROCESSOR_NAME } from "./analysis-message";
 import { ENGINE } from "./engine-settings";
 import { createOnsetDetector, rootMeanSquare } from "./onset";
+import { createPeriodTracker } from "./period-tracker";
 
 // Globals of the AudioWorklet scope, which TypeScript's DOM types don't include.
 declare const sampleRate: number;
@@ -15,14 +16,17 @@ declare class AudioWorkletProcessor {
 declare function registerProcessor(name: string, processorConstructor: new () => AudioWorkletProcessor): void;
 
 class PitchProcessor extends AudioWorkletProcessor {
-  private readonly detector = createYinDetector({
-    bufferSize: ENGINE.bufferSize,
-    sampleRate,
-    minFrequency: ENGINE.minFrequency,
-    maxFrequency: ENGINE.maxFrequency,
-    threshold: ENGINE.yinThreshold,
-    trackingThreshold: ENGINE.yinTrackingThreshold,
-  });
+  private readonly tracker = createPeriodTracker(
+    createYinDetector({
+      bufferSize: ENGINE.bufferSize,
+      sampleRate,
+      minFrequency: ENGINE.minFrequency,
+      maxFrequency: ENGINE.maxFrequency,
+      threshold: ENGINE.yinThreshold,
+      trackingThreshold: ENGINE.yinTrackingThreshold,
+    }),
+    { trackingStartsAfter: ENGINE.trackingStartsAfter, multiplePeriodTolerance: ENGINE.multiplePeriodTolerance },
+  );
   private readonly onsetDetector = createOnsetDetector({
     riseRatio: ENGINE.onsetRiseRatio,
     minimumLevel: ENGINE.onsetMinimumLevel,
@@ -66,12 +70,13 @@ class PitchProcessor extends AudioWorkletProcessor {
     const newestSamples = this.window.subarray(ENGINE.bufferSize - ENGINE.samplesBetweenReadings);
     if (this.onsetDetector.isOnset(rootMeanSquare(newestSamples))) this.onsetAtSample = this.totalSamples;
 
-    const { frequency, confidence } = this.detector.detect(this.window);
+    const sinceOnset = (this.totalSamples - this.onsetAtSample) / sampleRate;
+    const { frequency, confidence } = this.tracker.detect(this.window, sinceOnset);
     const message: AnalysisMessage = {
       frequency,
       confidence,
       level: rootMeanSquare(this.window),
-      sinceOnset: (this.totalSamples - this.onsetAtSample) / sampleRate,
+      sinceOnset,
       samples: this.window.slice(),
     };
     // Transferring hands the copy's memory over instead of cloning it again.
