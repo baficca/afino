@@ -7,8 +7,13 @@ import type { PitchFrame } from "../pitch/types";
 import type { Preset } from "./presets";
 
 export const DISPLAY = {
-  /** Minimum signal level (RMS) for a reading to count. Calibrated with a real guitar. */
-  volumeGate: 0.02,
+  /**
+   * Minimum signal level (RMS) for a reading to count. Measured with a phone
+   * and a classical guitar: a quiet room sits around 0.001 and the high E,
+   * the quietest string, around 0.017. This is 4× the room (about 12 dB
+   * above it), leaving room for the note to decay before it's dropped.
+   */
+  volumeGate: 0.004,
   /**
    * Readings from the start of a sound are discarded, in seconds. Covers the
    * whole 85 ms analysis window, so the window no longer holds the silence or
