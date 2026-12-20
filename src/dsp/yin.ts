@@ -32,6 +32,7 @@
 // instead of N·lags, so it fits in the audio thread's time budget.
 
 import { createFft, isPowerOfTwo } from "./fft";
+import { SEMITONE_RATIO } from "./notes";
 
 export interface YinSettings {
   /** Samples in each analysis window. Must be a power of two. */
@@ -71,7 +72,7 @@ export interface YinDetector {
   /** Steps 3–5: the first dip below the threshold. */
   firstDip(): YinResult;
   /**
-   * The deepest dip within a semitone of `expectedPeriod` (in samples).
+   * The deepest dip within a semitone either way of `expectedPeriod` (in samples).
    * Frequency null when there's no clear dip in that range.
    */
   dipNear(expectedPeriod: number): YinResult;
@@ -81,8 +82,6 @@ export interface YinDetector {
 
 /** The parabola needs a neighbour on each side of the dip, so the smallest lag is 2. */
 const SMALLEST_USABLE_LAG = 2;
-/** How far `dipNear` looks around the expected period: one semitone either way. */
-const SEMITONE_RATIO = 2 ** (1 / 12);
 const NO_RESULT: YinResult = { frequency: null, confidence: 0, period: null };
 /**
  * How far off the first period may be, as a fraction of it (about 35 cents),

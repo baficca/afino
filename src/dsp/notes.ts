@@ -11,6 +11,8 @@
 export const SEMITONES_PER_OCTAVE = 12;
 export const CENTS_PER_SEMITONE = 100;
 export const CENTS_PER_OCTAVE = SEMITONES_PER_OCTAVE * CENTS_PER_SEMITONE;
+/** One semitone up multiplies the frequency by this (about 1.0595). */
+export const SEMITONE_RATIO = 2 ** (1 / SEMITONES_PER_OCTAVE);
 
 /** MIDI number of A4, the note the reference frequency is tuned to. */
 const A4_MIDI_NUMBER = 69;
