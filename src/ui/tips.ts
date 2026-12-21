@@ -22,7 +22,8 @@ export function mountTips(triggers: Iterable<HTMLElement>, scrollSource: EventTa
     if (!tip) continue;
     tips.push(tip);
     let openedByHover = false;
-    let closeTimer = 0;
+    /** What `setTimeout` returns: a number in the browser, an object with Node's types. */
+    let closeTimer: ReturnType<typeof setTimeout> | undefined;
 
     const isOpen = () => tip.matches(":popover-open");
     const cancelClose = () => clearTimeout(closeTimer);
