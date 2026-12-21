@@ -52,7 +52,8 @@ function bell(frequency: number, center: number): number {
 }
 
 export const fftIllustration: Illustration = {
-  duration: 6,
+  // Ends when the played note's mark has faded in.
+  duration: PLAYED_NOTE_MARK_AT + MARK_FADE_IN,
   draw({ context, width, height, colors, text, chartText, formatDecimal }, elapsedSeconds) {
     const axisY = height - AXIS_BOTTOM_MARGIN;
     const fullPeakHeight = axisY - TALLEST_PEAK_TOP_MARGIN;

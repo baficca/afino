@@ -59,7 +59,8 @@ function normalizedDifferenceCurve(): Float64Array {
 }
 
 export const dipsIllustration: Illustration = {
-  duration: 7,
+  // Ends when the whole curve is drawn.
+  duration: DRAW_DURATION,
   draw({ context, width, height, colors, text, chartText }, elapsedSeconds) {
     context.font = LABEL_FONT;
     const curve = normalizedDifferenceCurve();

@@ -100,3 +100,23 @@ describe("dips illustration", () => {
     expect(texts).toContain(en.illustrations.secondDip);
   });
 });
+
+describe("parabola illustration", () => {
+  it("marks the true bottom on its final frame", () => {
+    const { context, texts } = recordingContext();
+    const illustration = illustrations.parabola as Illustration;
+    illustration.draw(
+      {
+        context,
+        width: DESKTOP_WIDTH,
+        height: ILLUSTRATION_HEIGHT,
+        colors: TEST_PALETTE,
+        text: en.illustrations,
+        chartText: en.charts,
+        formatDecimal: (value, fractionDigits) => value.toFixed(fractionDigits),
+      },
+      illustration.duration,
+    );
+    expect(texts).toContain(en.illustrations.trueBottom);
+  });
+});

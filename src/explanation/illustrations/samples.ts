@@ -35,7 +35,8 @@ const CURSOR_MARGIN = 8;
 const POINT_SPACING = 2;
 
 export const samplesIllustration: Illustration = {
-  duration: 7,
+  // Ends when the curve has faded, leaving only the dots.
+  duration: FADE_START + FADE_DURATION,
   draw({ context, width, height, colors, text }, elapsedSeconds) {
     const middleY = height / 2;
     const peak = height * PEAK_HEIGHT;

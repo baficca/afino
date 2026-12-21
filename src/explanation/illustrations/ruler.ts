@@ -42,7 +42,8 @@ function noteWithSubscriptOctave(letter: string, octave: number): string {
 }
 
 export const rulerIllustration: Illustration = {
-  duration: 6,
+  // Ends when the pointer stops.
+  duration: POINTER_START + POINTER_DURATION,
   draw({ context, width, height, colors, text, formatDecimal }, elapsedSeconds) {
     const octavesShown = Math.log2(HIGHEST_FREQUENCY / LOWEST_FREQUENCY);
     const xOfFrequency = (frequency: number) =>

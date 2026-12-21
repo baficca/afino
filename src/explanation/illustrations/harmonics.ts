@@ -39,7 +39,8 @@ const SUM_LINE_WIDTH = 2;
 const POINT_SPACING = 2;
 
 export const harmonicsIllustration: Illustration = {
-  duration: 6.5,
+  // Ends when the last harmonic has faded in.
+  duration: FIRST_HARMONIC_START + (GUITAR_HARMONIC_STRENGTHS.length - 1) * HARMONIC_INTERVAL + HARMONIC_FADE_IN,
   draw({ context, width, height, colors, text, formatDecimal }, elapsedSeconds) {
     const rowHeight = height * ROW_HEIGHT_FRACTION;
     const waveWidth = width - LABEL_COLUMN_WIDTH;

@@ -60,7 +60,8 @@ function fitParabola(left: number, center: number, right: number) {
 }
 
 export const parabolaIllustration: Illustration = {
-  duration: 6.5,
+  // Ends when the true bottom is marked.
+  duration: BOTTOM_AT,
   draw({ context, width, height, colors, text }, elapsedSeconds) {
     const axisY = height - AXIS_BOTTOM_MARGIN;
     const xOfPosition = (position: number) => SIDE_MARGIN + (position / LAST_MEASUREMENT) * (width - 2 * SIDE_MARGIN);
@@ -113,7 +114,8 @@ export const parabolaIllustration: Illustration = {
       strokeLine(context, curve, colors.primary, CURVE_LINE_WIDTH);
     }
 
-    if (elapsedSeconds > BOTTOM_AT) {
+    // At or after: the final frame is drawn at exactly BOTTOM_AT, and must show it.
+    if (elapsedSeconds >= BOTTOM_AT) {
       const bottomX = xOfPosition(bottomPosition);
       strokeLine(
         context,

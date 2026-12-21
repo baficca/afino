@@ -23,6 +23,11 @@ const TRACE_START_X = 110;
 const TRACE_SPEED = 90;
 /** The trace is drawn taller than the swing, so the wave reads clearly. */
 const TRACE_SCALE = 2.2;
+/**
+ * Seconds for the trace to reach the right edge of the widest canvas (the
+ * 640 px text column), starting at TRACE_START_X and moving at TRACE_SPEED.
+ */
+const TRACE_CROSSING_DURATION = 6;
 /** The "1 cycle" bracket appears once a full cycle has been drawn, plus a beat. */
 const CYCLE_BRACKET_AFTER = 2.5;
 const CYCLE_BRACKET_Y = 18;
@@ -35,7 +40,8 @@ const POINT_SPACING = 3;
 const GUIDE_DASH = [2, 3];
 
 export const stringIllustration: Illustration = {
-  duration: 7,
+  // The string never stops; the play ends once the wave has crossed the widest canvas.
+  duration: TRACE_CROSSING_DURATION,
   draw({ context, width, height, colors, text }, elapsedSeconds) {
     const topY = STRING_END_MARGIN;
     const bottomY = height - STRING_END_MARGIN;
