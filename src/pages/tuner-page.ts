@@ -154,13 +154,21 @@ function renderExplanationBlock(block: ExplanationBlock, blockNumber: number): s
     )
     .join("");
   const liveLink = block.liveLink
-    ? `\n          <button class="live-link" type="button" data-open-drawer="${block.liveLink.tab}" aria-controls="algorithm-drawer">${escapeHtml(block.liveLink.text)}</button>`
+    ? `\n            <button class="live-link" type="button" data-open-drawer="${block.liveLink.tab}" aria-controls="algorithm-drawer">${escapeHtml(block.liveLink.text)}</button>`
     : "";
+  // A small ring that fills during the pause before the illustration plays again.
+  const replayCountdown = `
+            <svg class="replay-countdown" viewBox="0 0 20 20" aria-hidden="true">
+              <circle class="countdown-track" cx="10" cy="10" r="8" />
+              <circle class="countdown-fill" cx="10" cy="10" r="8" pathLength="100" />
+            </svg>`;
   return `        <section class="explanation-block">
           <div class="block-number">${String(blockNumber).padStart(BLOCK_NUMBER_DIGITS, "0")}</div>
           <h3>${escapeHtml(block.title)}</h3>
 ${paragraphs}${termTips}
-          <canvas class="illustration" data-figure="${block.figure}" aria-hidden="true"></canvas>${liveLink}
+          <canvas class="illustration" data-figure="${block.figure}" aria-hidden="true"></canvas>
+          <div class="illustration-actions">${liveLink}${replayCountdown}
+          </div>
         </section>`;
 }
 

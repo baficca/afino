@@ -1,6 +1,7 @@
 // Plays the explanation's illustrations (spec §6): each one animates when it
-// scrolls into view and replays after a pause on its last frame. Off screen,
-// nothing is drawn. With prefers-reduced-motion, only the final frame shows.
+// scrolls into view and replays after a pause on its last frame, while a small
+// ring under it fills to show when. Off screen, nothing is drawn. With
+// prefers-reduced-motion, only the final frame shows.
 
 import type { UiText } from "../i18n/pt";
 import { fitCanvas } from "../ui/canvas";
@@ -10,7 +11,7 @@ import { type FigureId, isFigureId } from "./figures";
 import type { Illustration, Scene } from "./illustration";
 
 /** Seconds the last frame stays before the animation plays again. */
-const REPLAY_PAUSE = 1.5;
+const REPLAY_PAUSE = 2;
 /** An illustration starts once this fraction of it is on screen. */
 const VISIBLE_FRACTION = 0.35;
 const MILLISECONDS_PER_SECOND = 1000;
@@ -18,6 +19,8 @@ const MILLISECONDS_PER_SECOND = 1000;
 interface PlayingFigure {
   canvas: HTMLCanvasElement;
   illustration: Illustration;
+  /** The ring that fills during the pause, if the page has one for this figure. */
+  countdown: SVGElement | null;
   isVisible: boolean;
   /** When the current play started, in ms (requestAnimationFrame time). */
   startTime: number;
@@ -35,7 +38,8 @@ export function playIllustrations(root: ParentNode, illustrations: Record<Figure
   for (const canvas of root.querySelectorAll<HTMLCanvasElement>("canvas[data-figure]")) {
     const figureId = canvas.dataset.figure;
     if (!isFigureId(figureId)) continue;
-    figures.push({ canvas, illustration: illustrations[figureId], isVisible: false, startTime: 0 });
+    const countdown = canvas.parentElement?.querySelector<SVGElement>(".replay-countdown") ?? null;
+    figures.push({ canvas, illustration: illustrations[figureId], countdown, isVisible: false, startTime: 0 });
   }
 
   function draw(figure: PlayingFigure, elapsedSeconds: number) {
@@ -62,9 +66,22 @@ export function playIllustrations(root: ParentNode, illustrations: Record<Figure
     for (const figure of visibleFigures) {
       const elapsedSeconds = (now - figure.startTime) / MILLISECONDS_PER_SECOND;
       draw(figure, Math.min(elapsedSeconds, figure.illustration.duration));
-      if (elapsedSeconds > figure.illustration.duration + REPLAY_PAUSE) figure.startTime = now;
+      const secondsIntoPause = elapsedSeconds - figure.illustration.duration;
+      if (secondsIntoPause > REPLAY_PAUSE) figure.startTime = now;
+      showCountdown(
+        figure,
+        secondsIntoPause > 0 && secondsIntoPause <= REPLAY_PAUSE ? secondsIntoPause / REPLAY_PAUSE : null,
+      );
     }
     if (visibleFigures.length > 0) animationFrameId = requestAnimationFrame(animate);
+  }
+
+  /** Shows how far the pause has gone (0–1), or hides the ring with null while the illustration plays. */
+  function showCountdown(figure: PlayingFigure, pauseProgress: number | null) {
+    if (!figure.countdown) return;
+    figure.countdown.classList.toggle("counting", pauseProgress !== null);
+    // While hiding, the ring keeps its fill and only fades out.
+    if (pauseProgress !== null) figure.countdown.style.setProperty("--countdown-progress", String(pauseProgress));
   }
 
   function startAnimating() {
@@ -76,7 +93,10 @@ export function playIllustrations(root: ParentNode, illustrations: Record<Figure
       for (const entry of entries) {
         const figure = figures.find((candidate) => candidate.canvas === entry.target);
         if (!figure) continue;
-        if (entry.isIntersecting && !figure.isVisible) figure.startTime = performance.now();
+        if (entry.isIntersecting && !figure.isVisible) {
+          figure.startTime = performance.now();
+          showCountdown(figure, null);
+        }
         figure.isVisible = entry.isIntersecting;
         if (entry.isIntersecting && prefersReducedMotion.matches) drawFinalFrame(figure);
       }

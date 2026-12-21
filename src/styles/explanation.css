@@ -92,10 +92,19 @@
   line-height: 1.55;
 }
 
+/* Under each illustration: the drawer link on the left, the replay countdown on the right */
+.illustration-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  /* Keeps the row's height for blocks with only the countdown. */
+  min-height: 1rem;
+  margin-top: 1rem;
+}
+
 /* Opens the drawer on the tab that shows the block's idea live */
 .live-link {
-  justify-self: start;
-  margin-top: 1rem;
   padding: 0;
   border: 0;
   background: none;
@@ -109,6 +118,47 @@
   &:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
+}
+
+/* Fills during the pause between plays and closes as the illustration starts
+   again. The player sets --countdown-progress (0–1) and the class "counting". */
+.replay-countdown {
+  --countdown-progress: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-inline-start: auto;
+  opacity: 0;
+  transition: opacity 200ms;
+
+  &.counting {
+    opacity: 1;
+  }
+
+  & circle {
+    fill: none;
+    stroke-width: 2;
+  }
+
+  & .countdown-track {
+    stroke: var(--border);
+  }
+
+  /* Starts at the top and grows clockwise, like the tuner's ring. */
+  & .countdown-fill {
+    stroke: var(--primary);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 * (1 - var(--countdown-progress)));
+    rotate: -90deg;
+    transform-origin: 10px 10px;
+  }
+}
+
+/* Without motion, illustrations show only their final frame and never repeat. */
+@media (prefers-reduced-motion: reduce) {
+  .replay-countdown {
+    display: none;
   }
 }
 
