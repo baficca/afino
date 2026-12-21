@@ -1,0 +1,73 @@
+/* Cover → tuner (spec §7): a cross-document view transition. The ring and the
+   name travel to the tuner (view-transition-name ring and brand); the rest
+   cross-fades. Without support, or with reduced motion, pages just change. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(ring),
+::view-transition-group(brand) {
+  animation-duration: 700ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
+.cover-ring,
+.hero .ring {
+  view-transition-name: ring;
+}
+
+.cover-title,
+.hero .brand {
+  view-transition-name: brand;
+}
+
+/* On the tuner, after the ring and the name land, the controls, the strings,
+   and the algorithm button come in one after another, rising out of a slight
+   blur. The class is set by the tuner's inline <head> script, only when
+   arriving from the cover. */
+@keyframes arrive-from-blur {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arriving-from-cover .hero {
+    & .controls,
+    & .top-links,
+    & .strings,
+    & .hint,
+    & .algorithm-launcher {
+      animation: arrive-from-blur 520ms var(--ease-out) backwards;
+    }
+
+    & .controls {
+      animation-delay: 420ms;
+    }
+
+    & .top-links {
+      animation-delay: 470ms;
+    }
+
+    & .strings {
+      animation-delay: 520ms;
+    }
+
+    & .hint {
+      animation-delay: 570ms;
+    }
+
+    & .algorithm-launcher {
+      animation-delay: 640ms;
+    }
+  }
+}
