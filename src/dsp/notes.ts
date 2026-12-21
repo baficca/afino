@@ -8,6 +8,8 @@
 // Equal temperament: each semitone multiplies the frequency by 2^(1/12), so
 // twelve semitones (one octave) double it. A cent is 1/100 of a semitone.
 
+import type { Language } from "../i18n/language";
+
 export const SEMITONES_PER_OCTAVE = 12;
 export const CENTS_PER_SEMITONE = 100;
 export const CENTS_PER_OCTAVE = SEMITONES_PER_OCTAVE * CENTS_PER_SEMITONE;
@@ -21,7 +23,11 @@ const MIDI_OCTAVE_OFFSET = 1;
 
 /** Note names inside one octave, starting from C. */
 const LETTER_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"] as const;
-const SOLFEGE_NAMES = ["Dó", "Dó♯", "Ré", "Ré♯", "Mi", "Fá", "Fá♯", "Sol", "Sol♯", "Lá", "Lá♯", "Si"] as const;
+/** Fixed-do solfège: accented in Portuguese, plain in English. */
+const SOLFEGE_NAMES: Record<Language, readonly string[]> = {
+  pt: ["Dó", "Dó♯", "Ré", "Ré♯", "Mi", "Fá", "Fá♯", "Sol", "Sol♯", "Lá", "Lá♯", "Si"],
+  en: ["Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"],
+};
 /** Semitones from C up to each natural note. */
 const SEMITONES_FROM_C: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -29,20 +35,26 @@ export interface Note {
   midiNumber: number;
   /** Letter name, with ♯ when sharp (e.g. "C♯"). */
   letter: string;
-  /** Solfège name (e.g. "Dó♯"). */
-  solfege: string;
   octave: number;
 }
 
 export function noteFromMidiNumber(midiNumber: number): Note {
-  // Modulo that stays positive for negative numbers too.
-  const positionInOctave = ((midiNumber % SEMITONES_PER_OCTAVE) + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE;
   return {
     midiNumber,
-    letter: LETTER_NAMES[positionInOctave] as string,
-    solfege: SOLFEGE_NAMES[positionInOctave] as string,
+    letter: LETTER_NAMES[positionInOctave(midiNumber)] as string,
     octave: Math.floor(midiNumber / SEMITONES_PER_OCTAVE) - MIDI_OCTAVE_OFFSET,
   };
+}
+
+/** Solfège name of a note (e.g. "Dó♯" in Portuguese, "Do♯" in English). */
+export function solfegeName(note: Note, language: Language): string {
+  return SOLFEGE_NAMES[language][positionInOctave(note.midiNumber)] as string;
+}
+
+/** Semitones above the C that starts the note's octave (0–11). */
+function positionInOctave(midiNumber: number): number {
+  // Modulo that stays positive for negative numbers too.
+  return ((midiNumber % SEMITONES_PER_OCTAVE) + SEMITONES_PER_OCTAVE) % SEMITONES_PER_OCTAVE;
 }
 
 /** Parses a name like "E2", "C#4", or "B0" into a MIDI number. */

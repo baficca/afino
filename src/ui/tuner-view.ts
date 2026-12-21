@@ -1,7 +1,7 @@
 // Writes the display state to the hero imperatively: ring, readout, halo,
 // strings, supporting text, and the screen reader announcement.
 
-import { noteFromMidiNumber } from "../dsp/notes";
+import { noteFromMidiNumber, solfegeName } from "../dsp/notes";
 import type { UiText } from "../i18n/pt";
 import { DISPLAY, type DisplayState } from "../tuner/display";
 import type { Preset } from "../tuner/presets";
@@ -149,7 +149,7 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     noteElement.classList.remove("empty");
     letterElement.textContent = display.note.letter;
     octaveElement.textContent = String(display.note.octave);
-    solfegeElement.textContent = display.note.solfege;
+    solfegeElement.textContent = solfegeName(display.note, text.language);
     frequencyElement.textContent = display.frequency ? `${frequencyFormat.format(display.frequency)} Hz` : "";
     centsElement.textContent = `${formatSigned(display.cents, centsFormat)} ¢`;
 
@@ -185,7 +185,9 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     }
     if (now - currentNoteSince < ANNOUNCE_AFTER) return;
     const settledSuffix = display.settled ? `, ${text.inTune}` : "";
-    const announcement = `${display.note.solfege} ${display.note.octave}${settledSuffix}`;
+    const { letter, octave } = display.note;
+    const spokenNote = text.spokenNote(letter, solfegeName(display.note, text.language), octave);
+    const announcement = `${spokenNote}${settledSuffix}`;
     if (announcement === lastAnnouncement) return;
     lastAnnouncement = announcement;
     announcer.textContent = announcement;

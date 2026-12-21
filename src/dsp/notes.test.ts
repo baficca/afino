@@ -6,6 +6,7 @@ import {
   nearestString,
   noteFromMidiNumber,
   parseNoteName,
+  solfegeName,
 } from "./notes";
 
 const A3_MIDI_NUMBER = 57;
@@ -19,9 +20,18 @@ describe("notes", () => {
     expect(parseNoteName("C#4")).toBe(61);
   });
 
-  it("names notes with letters, sharps, and solfège", () => {
-    expect(noteFromMidiNumber(40)).toEqual({ midiNumber: 40, letter: "E", solfege: "Mi", octave: 2 });
-    expect(noteFromMidiNumber(61)).toMatchObject({ letter: "C♯", solfege: "Dó♯", octave: 4 });
+  it("names notes with letters and sharps", () => {
+    expect(noteFromMidiNumber(40)).toEqual({ midiNumber: 40, letter: "E", octave: 2 });
+    expect(noteFromMidiNumber(61)).toMatchObject({ letter: "C♯", octave: 4 });
+  });
+
+  it("names solfège with accents in Portuguese and without in English", () => {
+    const cSharp4 = noteFromMidiNumber(parseNoteName("C#4"));
+    const a2 = noteFromMidiNumber(parseNoteName("A2"));
+    expect(solfegeName(cSharp4, "pt")).toBe("Dó♯");
+    expect(solfegeName(cSharp4, "en")).toBe("Do♯");
+    expect(solfegeName(a2, "pt")).toBe("Lá");
+    expect(solfegeName(a2, "en")).toBe("La");
   });
 
   it("converts to frequency with a configurable A4", () => {

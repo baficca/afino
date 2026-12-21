@@ -1,7 +1,9 @@
 // UI copy that changes at runtime. Static copy lives in the HTML.
 import type { PresetId } from "../tuner/presets";
+import type { Language } from "./language";
 
 export const pt = {
+  language: "pt" as Language,
   locale: "pt-BR",
   presets: {
     guitar: "Violão / Guitarra",
@@ -22,6 +24,8 @@ export const pt = {
   iosPermissionNote: "O iPhone e o iPad podem pedir o microfone sempre que o app abrir.",
   deniedHelp: "Permita o microfone nas configurações do site (ícone ao lado do endereço) e tente de novo.",
   inTune: "afinado",
+  /** How a note is announced to screen readers: by its solfège name in Portuguese. */
+  spokenNote: (_letter: string, solfege: string, octave: number) => `${solfege} ${octave}`,
   stringLabel: (stringNumber: number) => `corda ${stringNumber}`,
   stringTuned: "afinada",
   /** Labels on the "See the algorithm" charts, with the same vocabulary as the explanation (spec §6). */
