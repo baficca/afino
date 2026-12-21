@@ -61,10 +61,9 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
   const frequencyFormat = decimalFormat(2);
   const centsFormat = decimalFormat(1);
 
-  // iOS may ask for the microphone again on every launch, so it's said up front.
-  const idleHint = isIos() ? `${text.privacy} ${text.iosPermissionNote}` : text.privacy;
-
   let state: TunerState | null = null;
+  /** Once the microphone is allowed, starting doesn't show the browser's prompt. */
+  let isMicrophoneAllowed = false;
   let stringItems: HTMLLIElement[] = [];
   let currentNoteName = "";
   let currentNoteSince = 0;
@@ -74,11 +73,28 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     if (nextState === state) return;
     state = nextState;
     hero.dataset.state = nextState;
-    hint.textContent = nextState === "denied" ? text.deniedHelp : nextState === "active" ? "" : idleHint;
+    hint.textContent = hintFor(nextState);
     for (const button of hero.querySelectorAll<HTMLButtonElement>(".start-button")) {
       button.disabled = nextState === "starting";
     }
     if (nextState !== "active") clearReadout();
+  }
+
+  /**
+   * One short line per state. iOS may ask for the microphone again on every
+   * launch, so that's said while its prompt is on screen, not up front.
+   * Checked on every change, since the device can change under it (a
+   * browser's mobile emulation).
+   */
+  function hintFor(nextState: TunerState): string {
+    if (nextState === "denied") return text.deniedHelp;
+    if (nextState === "active") return "";
+    const isShowingPrompt = nextState === "starting" && !isMicrophoneAllowed;
+    return isShowingPrompt && isIos() ? text.iosPermissionNote : text.privacy;
+  }
+
+  function setMicrophoneAllowed() {
+    isMicrophoneAllowed = true;
   }
 
   function setPreset(preset: Preset) {
@@ -175,7 +191,7 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     announcer.textContent = announcement;
   }
 
-  return { setState, setPreset, render };
+  return { setState, setMicrophoneAllowed, setPreset, render };
 }
 
 /** iPhone, iPod, or iPad (which reports itself as a Mac with a touch screen). */

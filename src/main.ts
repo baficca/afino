@@ -109,6 +109,7 @@ async function start() {
     // Stopped (tab hidden) while the microphone was still starting.
     if (attempt !== startAttempt) return;
     hero.classList.add("tap-to-start");
+    view.setMicrophoneAllowed();
     setState("active");
     animationFrameId = requestAnimationFrame(renderLoop);
   } catch (error) {
@@ -157,6 +158,9 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
 
 setState("idle");
 pitchSource.permission().then((permission) => {
-  if (permission === "granted") hero.classList.add("tap-to-start");
+  if (permission === "granted") {
+    hero.classList.add("tap-to-start");
+    view.setMicrophoneAllowed();
+  }
   if (permission === "denied" && state === "idle") setState("denied");
 });

@@ -19,7 +19,7 @@ export const pt = {
   noMic: "Sem microfone",
   playString: "toque uma corda",
   privacy: "O áudio é processado no seu dispositivo e nunca sai dele.",
-  iosPermissionNote: "No iPhone e no iPad, o navegador pode pedir o microfone sempre que o app abrir.",
+  iosPermissionNote: "O iPhone e o iPad podem pedir o microfone sempre que o app abrir.",
   deniedHelp: "Permita o microfone nas configurações do site (ícone ao lado do endereço) e tente de novo.",
   inTune: "afinado",
   stringLabel: (stringNumber: number) => `corda ${stringNumber}`,
