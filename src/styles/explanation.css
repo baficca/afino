@@ -1,0 +1,129 @@
+/* "Como funciona" (spec §6): short blocks of text, each with its illustration */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.explanation {
+  --text-width: 640px;
+  --side-padding: 1.5rem;
+  max-width: calc(var(--text-width) + 2 * var(--side-padding));
+  margin: 0 auto;
+  padding: 6rem var(--side-padding) 4rem;
+
+  & > h2 {
+    margin: 0.75rem 0 3.5rem;
+    font-size: clamp(1.9rem, 5vw, 2.4rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
+
+.explanation-block {
+  display: grid;
+  margin-bottom: 4.5rem;
+
+  & .block-number {
+    margin-bottom: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--primary-tint);
+  }
+
+  & h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  & p {
+    margin: 0 0 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--foreground) 88%, var(--muted));
+    text-wrap: pretty;
+  }
+
+  & .illustration {
+    width: 100%;
+    height: 220px;
+    margin-top: 0.75rem;
+    border-block: 1px solid var(--border);
+  }
+}
+
+/* A link in the text that opens another site in a new tab */
+.external-link {
+  color: var(--primary-tint);
+  text-underline-offset: 3px;
+}
+
+/* A technical word, explained the first time it appears: dotted underline,
+   highlight color while hovered, focused, or open */
+.glossary-term {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 200ms;
+
+  &:hover,
+  &:focus-visible,
+  &[data-open] {
+    color: var(--primary-tint);
+  }
+}
+
+.term-tip {
+  width: min(280px, calc(100vw - 2rem));
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+/* Opens the drawer on the tab that shows the block's idea live */
+.live-link {
+  justify-self: start;
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary-tint);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* The side sheet doesn't cover the text either: the column gets the drawer's
+   width as extra padding, so the text stays the same width, centered in what's left. */
+@media (min-width: 900px) {
+  .explanation {
+    --drawer-space: calc(var(--drawer-width) + 2 * var(--drawer-margin));
+    transition:
+      max-width 420ms var(--ease-out),
+      padding-inline-end 420ms var(--ease-out);
+  }
+
+  body:has(.algorithm-drawer.open) .explanation {
+    max-width: calc(var(--text-width) + 2 * var(--side-padding) + var(--drawer-space));
+    padding-inline-end: calc(var(--side-padding) + var(--drawer-space));
+  }
+}

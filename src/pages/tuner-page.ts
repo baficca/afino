@@ -5,13 +5,18 @@
 import type { PageText } from "../i18n/page-pt";
 import type { UiText } from "../i18n/pt";
 import { A4_STANDARD_FREQUENCY } from "../tuner/settings";
+import { type Explanation, type ExplanationBlock, termTipId } from "./explanation-content";
 
 export interface TunerPageContent {
   page: PageText;
   ui: UiText;
+  explanation: Explanation;
 }
 
-export function renderTunerPage({ page, ui }: TunerPageContent): string {
+/** Blocks are numbered 01, 02… */
+const BLOCK_NUMBER_DIGITS = 2;
+
+export function renderTunerPage({ page, ui, explanation }: TunerPageContent): string {
   return `<!doctype html>
 <html lang="${page.htmlLang}">
   <head>
@@ -28,6 +33,7 @@ export function renderTunerPage({ page, ui }: TunerPageContent): string {
   <body>
     <main>
 ${renderHero(page, ui)}
+${renderExplanation(page, explanation)}
 ${renderDrawer(page)}
       <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-announcer></div>
     </main>
@@ -64,6 +70,9 @@ function renderHero(page: PageText, ui: UiText): string {
                 <button type="button" data-a4="432">432</button>
               </div>
             </div>
+          </div>
+          <div class="top-links">
+            <a class="how-link" href="#${page.explanationAnchor}">${page.howItWorksLink}</a>
           </div>
         </header>
 
@@ -103,6 +112,40 @@ function renderHero(page: PageText, ui: UiText): string {
           </button>
         </div>
       </section>`;
+}
+
+function renderExplanation(page: PageText, explanation: Explanation): string {
+  const blocks = explanation.blocks.map((block, index) => renderExplanationBlock(block, index + 1)).join("\n");
+  return `      <article class="explanation" id="${page.explanationAnchor}" aria-labelledby="explanation-title">
+        <div class="label">${page.explanationLabel}</div>
+        <h2 id="explanation-title">${escapeHtml(explanation.title)}</h2>
+${blocks}
+      </article>`;
+}
+
+function renderExplanationBlock(block: ExplanationBlock, blockNumber: number): string {
+  const paragraphs = block.paragraphs.map((paragraph) => `          <p>${paragraph}</p>`).join("\n");
+  const termTips = block.terms
+    .map(
+      (term) => `
+          <div class="popover term-tip" id="${termTipId(term.key)}" popover>${escapeHtml(term.definition)}</div>`,
+    )
+    .join("");
+  const liveLink = block.liveLink
+    ? `\n          <button class="live-link" type="button" data-open-drawer="${block.liveLink.tab}" aria-controls="algorithm-drawer">${escapeHtml(block.liveLink.text)}</button>`
+    : "";
+  return `        <section class="explanation-block">
+          <div class="block-number">${String(blockNumber).padStart(BLOCK_NUMBER_DIGITS, "0")}</div>
+          <h3>${escapeHtml(block.title)}</h3>
+${paragraphs}${termTips}
+          <canvas class="illustration" data-figure="${block.figure}" aria-hidden="true"></canvas>${liveLink}
+        </section>`;
+}
+
+/** The copy comes from Markdown files, so it's escaped before going into the HTML. */
+function escapeHtml(text: string): string {
+  const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+  return text.replace(/[&<>"]/g, (character) => ENTITIES[character] ?? character);
 }
 
 function renderDrawer(page: PageText): string {

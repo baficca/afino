@@ -3,7 +3,7 @@ import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
 import { createDisplayModel, type DisplayState } from "./tuner/display";
 import { presetById } from "./tuner/presets";
-import { loadSettings, saveSettings } from "./tuner/settings";
+import { isAlgorithmTab, loadSettings, saveSettings } from "./tuner/settings";
 import { createAlgorithmDrawer } from "./ui/algorithm-drawer";
 import { createAlgorithmView } from "./ui/algorithm-view";
 import { mountControls } from "./ui/controls";
@@ -59,6 +59,7 @@ let startAttempt = 0;
 const drawerElement = document.querySelector<HTMLElement>(".algorithm-drawer") as HTMLElement;
 const renderAlgorithm = createAlgorithmView(drawerElement, text);
 mountTips(drawerElement.querySelectorAll<HTMLElement>(".chart-info"), drawerElement);
+mountTips(document.querySelectorAll<HTMLElement>(".glossary-term"), window);
 
 /** While the tuner isn't listening, the render loop is stopped, so the empty charts are drawn here. */
 function renderIdleAlgorithm() {
@@ -81,6 +82,16 @@ const algorithmDrawer = createAlgorithmDrawer({
   },
 });
 addEventListener("resize", renderIdleAlgorithm);
+
+// The explanation's "see it live ↑" links open the drawer on their tab and go back up to the tuner.
+for (const link of document.querySelectorAll<HTMLElement>("[data-open-drawer]")) {
+  link.addEventListener("click", () => {
+    const tab = link.dataset.openDrawer;
+    if (!isAlgorithmTab(tab)) return;
+    algorithmDrawer.open(tab);
+    scrollTo({ top: 0 });
+  });
+}
 
 function setState(nextState: TunerState) {
   state = nextState;
