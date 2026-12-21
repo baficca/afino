@@ -5,10 +5,7 @@ import { noteFromMidiNumber } from "../dsp/notes";
 import type { UiText } from "../i18n/pt";
 import { PRESETS, type PresetId } from "../tuner/presets";
 import { A4_STANDARD_FREQUENCY, clampA4Frequency } from "../tuner/settings";
-
-/** Popovers keep this distance from the screen edges and from their button, in px. */
-const POPOVER_SCREEN_MARGIN = 12;
-const POPOVER_GAP_BELOW_BUTTON = 6;
+import { placeBelow } from "./popover-placement";
 
 export interface ControlsOptions {
   root: HTMLElement;
@@ -112,15 +109,4 @@ export function mountControls(options: ControlsOptions): { sync(): void } {
 
   sync();
   return { sync };
-}
-
-/** Places a fixed popover under its button, aligned to one edge and kept on screen. */
-function placeBelow(popover: HTMLElement, button: HTMLElement, align: "start" | "end") {
-  const buttonBox = button.getBoundingClientRect();
-  const popoverWidth = popover.offsetWidth;
-  const preferredLeft = align === "start" ? buttonBox.left : buttonBox.right - popoverWidth;
-  const maxLeft = innerWidth - popoverWidth - POPOVER_SCREEN_MARGIN;
-  const left = Math.max(POPOVER_SCREEN_MARGIN, Math.min(preferredLeft, maxLeft));
-  popover.style.left = `${left}px`;
-  popover.style.top = `${buttonBox.bottom + POPOVER_GAP_BELOW_BUTTON}px`;
 }
