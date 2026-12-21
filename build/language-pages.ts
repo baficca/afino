@@ -1,16 +1,30 @@
 // Serves and builds one tuner page per language (/pt/ and /en/) without
 // generated files on disk: in dev, a middleware renders them on request; in
 // the build, they're virtual HTML entries that Vite bundles like any
-// index.html.
+// index.html. It also adds the canonical and hreflang links (spec §7) to every
+// page, the cover included, with absolute URLs from SITE_URL, which is set in
+// the environment at build time (e.g. SITE_URL=https://example.com).
 
 import { resolve } from "node:path";
-import type { Plugin, ViteDevServer } from "vite";
+import { type HtmlTagDescriptor, loadEnv, type Plugin, type ViteDevServer } from "vite";
 import { type LanguagePages, loadLanguagePages } from "./page-module.ts";
 
 type Language = LanguagePages["LANGUAGES"][number];
 
+const COVER_PATH = "/";
+
+function linkTag(attributes: Record<string, string>): HtmlTagDescriptor {
+  return { tag: "link", attrs: attributes, injectTo: "head" };
+}
+
+/** "/pt/index.html" → "/pt/", "/index.html" → "/". */
+function pagePathOf(htmlPath: string): string {
+  return htmlPath.replace(/index\.html$/, "");
+}
+
 export function languagePages(): Plugin {
   let root = process.cwd();
+  let siteUrl = "";
   /** Loaded once for the build; in dev, every request loads the current version instead. */
   let buildPages: LanguagePages | null = null;
   let devServer: ViteDevServer | undefined;
@@ -26,9 +40,14 @@ export function languagePages(): Plugin {
     // Before Vite's resolver, which would look for the page files on disk.
     enforce: "pre",
 
-    async config(config, { command }) {
+    async config(config, { mode, command }) {
       root = resolve(config.root ?? process.cwd());
+      // An empty prefix reads every variable, not only the VITE_ ones exposed to the browser.
+      siteUrl = (loadEnv(mode, root, "").SITE_URL ?? "").replace(/\/+$/, "");
       if (command !== "build") return;
+      if (!siteUrl) {
+        throw new Error("Set SITE_URL to the site's address, e.g. SITE_URL=https://example.com bun run build");
+      }
       buildPages = await loadLanguagePages(root);
       const pageEntries = Object.fromEntries(buildPages.LANGUAGES.map((language) => [language, pagePath(language)]));
       return { build: { rollupOptions: { input: { cover: resolve(root, "index.html"), ...pageEntries } } } };
@@ -70,6 +89,24 @@ export function languagePages(): Plugin {
         const isPageDependency = server.environments.ssr.moduleGraph.getModulesByFile(path)?.size;
         if (isPageDependency) server.ws.send({ type: "full-reload" });
       });
+    },
+
+    async transformIndexHtml(_html, context) {
+      // In dev without SITE_URL there's no address to point to, and nothing needs it.
+      if (!siteUrl) return [];
+      const pages = await currentPages();
+      const absoluteUrl = (path: string) => `${siteUrl}${path}`;
+      const alternates = pages.LANGUAGES.map((language) =>
+        linkTag({
+          rel: "alternate",
+          hreflang: pages.HTML_LANG_BY_LANGUAGE[language],
+          href: absoluteUrl(`/${language}/`),
+        }),
+      );
+      // The cover picks a language for visitors whose language isn't listed.
+      const defaultAlternate = linkTag({ rel: "alternate", hreflang: "x-default", href: absoluteUrl(COVER_PATH) });
+      const canonical = linkTag({ rel: "canonical", href: absoluteUrl(pagePathOf(context.path)) });
+      return [canonical, ...alternates, defaultAlternate];
     },
   };
 }

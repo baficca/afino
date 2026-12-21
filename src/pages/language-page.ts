@@ -19,6 +19,9 @@ const TEXT_BY_LANGUAGE: Record<Language, { page: PageText; ui: UiText; explanati
   en: { page: pageEn, ui: en, explanationMarkdown: englishExplanation },
 };
 
+/** The `lang` of each page, also used as its hreflang. */
+export const HTML_LANG_BY_LANGUAGE: Record<Language, string> = { pt: pagePt.htmlLang, en: pageEn.htmlLang };
+
 export function renderLanguagePage(language: Language): string {
   const { page, ui, explanationMarkdown } = TEXT_BY_LANGUAGE[language];
   return renderTunerPage({ page, ui, explanation: parseExplanation(explanationMarkdown) });
