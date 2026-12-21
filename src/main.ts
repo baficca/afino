@@ -1,4 +1,4 @@
-import { pt } from "./i18n/pt";
+import { uiTextForDocument } from "./i18n/ui-text";
 import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
 import { createDisplayModel, type DisplayState } from "./tuner/display";
@@ -13,7 +13,7 @@ import { mountTips } from "./ui/tips";
 import { createTunerView, type TunerState } from "./ui/tuner-view";
 import { drawWave } from "./ui/wave";
 
-const text = pt;
+const text = uiTextForDocument();
 const settings = loadSettings();
 const currentPreset = () => presetById(settings.preset);
 
