@@ -40,4 +40,35 @@ export const en: UiText = {
     yinFrequency: (frequency: string) => `YIN · ${frequency} Hz`,
     noNote: "no note",
   },
+  illustrations: {
+    time: "time →",
+    oneCycle: "1 cycle",
+    eachDotIsAMeasurement: "each dot = one measurement",
+    onlyTheseDots: "the tuner only sees these dots",
+    fundamental: (frequency: string) => `fundamental · ${frequency} Hz`,
+    harmonic: (harmonicNumber: number, frequency: string) =>
+      `${englishOrdinal(harmonicNumber)} harmonic · ${frequency} Hz`,
+    realSound: "= the string's real sound",
+    tallestPeakIsWrong: (frequency: string) => `tallest peak: ${frequency} Hz ✗`,
+    playedNote: (frequency: string) => `note played: ${frequency} Hz`,
+    shiftOf: (milliseconds: string) => `shift: ${milliseconds} ms`,
+    linedUp: "lined up: the wave repeated",
+    shadedIsDifference: "the shaded area is the difference",
+    firstDip: "1st dip → the note",
+    secondDip: "2nd dip · ignored",
+    measurementsNearDip: "measurements near the dip",
+    lowestMeasurement: "the lowest one",
+    andItsNeighbors: "and its two neighbors",
+    trueBottom: "true bottom · between two measurements",
+    frequencyToNote: (frequency: string, note: string, cents: string) => `${frequency} Hz → ${note} · ${cents} cents`,
+  },
 };
+
+/** "1st", "2nd", "3rd", "4th"… (11th–13th take "th"). */
+function englishOrdinal(number: number): string {
+  const SUFFIX_BY_LAST_DIGIT: Record<number, string> = { 1: "st", 2: "nd", 3: "rd" };
+  const lastTwoDigits = number % 100;
+  const isTeen = lastTwoDigits >= 11 && lastTwoDigits <= 13;
+  const suffix = isTeen ? "th" : (SUFFIX_BY_LAST_DIGIT[number % 10] ?? "th");
+  return `${number}${suffix}`;
+}

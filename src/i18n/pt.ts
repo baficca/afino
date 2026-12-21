@@ -44,6 +44,28 @@ export const pt = {
     yinFrequency: (frequency: string) => `YIN · ${frequency} Hz`,
     noNote: "sem nota",
   },
+  /** Labels on the explanation's illustrations (spec §6), with the same vocabulary as the copy. */
+  illustrations: {
+    time: "tempo →",
+    oneCycle: "1 ciclo",
+    eachDotIsAMeasurement: "cada ponto = uma medição",
+    onlyTheseDots: "o afinador só vê estes pontos",
+    fundamental: (frequency: string) => `fundamental · ${frequency} Hz`,
+    harmonic: (harmonicNumber: number, frequency: string) => `${harmonicNumber}º harmônico · ${frequency} Hz`,
+    realSound: "= som real da corda",
+    tallestPeakIsWrong: (frequency: string) => `pico mais alto: ${frequency} Hz ✗`,
+    playedNote: (frequency: string) => `nota tocada: ${frequency} Hz`,
+    shiftOf: (milliseconds: string) => `deslocamento: ${milliseconds} ms`,
+    linedUp: "encaixou: a onda se repetiu",
+    shadedIsDifference: "a área colorida é a diferença",
+    firstDip: "1º vale → a nota",
+    secondDip: "2º vale · ignorado",
+    measurementsNearDip: "medições perto do vale",
+    lowestMeasurement: "a mais baixa",
+    andItsNeighbors: "e as duas vizinhas",
+    trueBottom: "fundo real · entre duas medições",
+    frequencyToNote: (frequency: string, note: string, cents: string) => `${frequency} Hz → ${note} · ${cents} cents`,
+  },
 };
 
 export type UiText = typeof pt;
