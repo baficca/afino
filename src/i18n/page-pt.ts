@@ -1,6 +1,8 @@
 // Static page copy, written into the HTML of /pt/ at build time. Values
 // marked "HTML" may contain markup; the rest is plain text.
 
+import type { Language } from "./language";
+
 export const pagePt = {
   htmlLang: "pt-BR",
   title: "Afino · afinador",
@@ -15,6 +17,8 @@ export const pagePt = {
   explanationLabel: "Como funciona",
   /** Id of the explanation section, the target of the "Como funciona" link. */
   explanationAnchor: "como-funciona",
+  /** The top row links to the page in the other language (spec §7): a short label, and its full name for screen readers. */
+  otherLanguage: { language: "en" as Language, htmlLang: "en", shortName: "EN", name: "English" },
   stringsLabel: "Cordas",
   seeAlgorithm: "Ver o algoritmo",
   drawerLabel: "O algoritmo",

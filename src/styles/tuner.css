@@ -59,14 +59,15 @@
   color: var(--muted);
 }
 
-/* "Como funciona ↓", which scrolls to the explanation */
+/* "Como funciona ↓", which scrolls to the explanation, and the language switch */
 .top-links {
   display: flex;
   align-items: center;
   gap: 1.25rem;
 }
 
-.how-link {
+.how-link,
+.language-link {
   font-family: var(--mono);
   font-size: 0.7rem;
   text-transform: uppercase;

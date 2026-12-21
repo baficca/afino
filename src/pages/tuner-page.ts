@@ -73,6 +73,7 @@ function renderHero(page: PageText, ui: UiText): string {
           </div>
           <div class="top-links">
             <a class="how-link" href="#${page.explanationAnchor}">${page.howItWorksLink}</a>
+${renderLanguageLink(page)}
           </div>
         </header>
 
@@ -112,6 +113,12 @@ function renderHero(page: PageText, ui: UiText): string {
           </button>
         </div>
       </section>`;
+}
+
+/** The switch to the other language: a short label ("EN"), named in full for screen readers. */
+function renderLanguageLink(page: PageText): string {
+  const { language, htmlLang, shortName, name } = page.otherLanguage;
+  return `            <a class="language-link" href="/${language}/" data-language="${language}" lang="${htmlLang}" hreflang="${htmlLang}" aria-label="${name}">${shortName}</a>`;
 }
 
 function renderExplanation(page: PageText, explanation: Explanation): string {

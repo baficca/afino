@@ -1,4 +1,5 @@
 // Static page copy for /en/, matching page-pt.ts key for key.
+import type { Language } from "./language";
 import type { PageText } from "./page-pt";
 
 export const pageEn: PageText = {
@@ -14,6 +15,7 @@ export const pageEn: PageText = {
   howItWorksLink: "How it works ↓",
   explanationLabel: "How it works",
   explanationAnchor: "how-it-works",
+  otherLanguage: { language: "pt" as Language, htmlLang: "pt-BR", shortName: "PT", name: "Português" },
   stringsLabel: "Strings",
   seeAlgorithm: "See the algorithm",
   drawerLabel: "The algorithm",

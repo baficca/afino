@@ -1,5 +1,7 @@
 import { playIllustrations } from "./explanation/illustration-player";
 import { ILLUSTRATIONS } from "./explanation/illustrations";
+import { isLanguage } from "./i18n/language";
+import { saveLanguage } from "./i18n/saved-language";
 import { uiTextForDocument } from "./i18n/ui-text";
 import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
@@ -85,6 +87,14 @@ const algorithmDrawer = createAlgorithmDrawer({
   },
 });
 addEventListener("resize", renderIdleAlgorithm);
+
+// The language switch also updates the choice the cover remembers.
+for (const link of document.querySelectorAll<HTMLAnchorElement>(".language-link")) {
+  link.addEventListener("click", () => {
+    const language = link.dataset.language;
+    if (isLanguage(language)) saveLanguage(language);
+  });
+}
 
 // The explanation's "see it live ↑" links open the drawer on their tab and go back up to the tuner.
 for (const link of document.querySelectorAll<HTMLElement>("[data-open-drawer]")) {
