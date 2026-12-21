@@ -35,11 +35,14 @@
   }
 }
 
-/* Mobile first: a bottom sheet. */
-.algorithm-drawer {
+/* On :root, because the hero also reads them to make room for the side sheet. */
+:root {
   --drawer-width: 440px;
   --drawer-margin: 1rem;
+}
 
+/* Mobile first: a bottom sheet. */
+.algorithm-drawer {
   position: fixed;
   z-index: 50;
   inset: auto 0 0 0;
