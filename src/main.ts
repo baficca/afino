@@ -1,3 +1,5 @@
+import { playIllustrations } from "./explanation/illustration-player";
+import { ILLUSTRATIONS } from "./explanation/illustrations";
 import { uiTextForDocument } from "./i18n/ui-text";
 import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
@@ -60,6 +62,7 @@ const drawerElement = document.querySelector<HTMLElement>(".algorithm-drawer") a
 const renderAlgorithm = createAlgorithmView(drawerElement, text);
 mountTips(drawerElement.querySelectorAll<HTMLElement>(".chart-info"), drawerElement);
 mountTips(document.querySelectorAll<HTMLElement>(".glossary-term"), window);
+playIllustrations(document, ILLUSTRATIONS, text);
 
 /** While the tuner isn't listening, the render loop is stopped, so the empty charts are drawn here. */
 function renderIdleAlgorithm() {

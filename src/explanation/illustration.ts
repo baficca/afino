@@ -35,6 +35,10 @@ export const TOP_LABEL_BASELINE = 14;
 /** Baseline of an axis label along the bottom edge. */
 export const BOTTOM_LABEL_OFFSET = 6;
 export const FULL_TURN = 2 * Math.PI;
+/** The open A string of a guitar, the note most scenes follow. */
+export const OPEN_A_STRING_FREQUENCY = 110;
+/** Opacity of the stem that joins a measurement to the axis. */
+export const STEM_OPACITY = 0.35;
 /** Width of curves and guides, in CSS pixels. */
 export const DEFAULT_LINE_WIDTH = 1.5;
 
@@ -83,6 +87,17 @@ export function strokeLine(
   context.setLineDash([]);
 }
 
+/** Fills the shape that joins `points`, in order. */
+export function fillPolygon(context: CanvasRenderingContext2D, points: readonly Point[], color: string) {
+  context.fillStyle = color;
+  context.beginPath();
+  points.forEach(([x, y], index) => {
+    if (index === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  });
+  context.fill();
+}
+
 export function fillDot(context: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string) {
   context.fillStyle = color;
   context.beginPath();
@@ -103,6 +118,17 @@ export function drawLabel(
   context.textAlign = align;
   context.fillText(label, x, y);
   context.textAlign = "left";
+}
+
+/** Writes a label along the bottom edge, ending at the right edge (an axis name or a status). */
+export function drawBottomRightLabel(
+  context: CanvasRenderingContext2D,
+  label: string,
+  canvasWidth: number,
+  canvasHeight: number,
+  color: string,
+) {
+  drawLabel(context, label, canvasWidth - LABEL_MARGIN, canvasHeight - BOTTOM_LABEL_OFFSET, color, "right");
 }
 
 /** Points of `curve` sampled every `step` pixels from `fromX` to `toX`. */
