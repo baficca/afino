@@ -170,9 +170,63 @@
   }
 }
 
-.chart-note {
-  margin: 0;
+.drawer-panel figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The "?" that opens a chart's explanation */
+.chart-info {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 200ms,
+    border-color 200ms;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--foreground);
+    border-color: var(--muted);
+  }
+}
+
+.chart-tip {
+  width: min(300px, calc(100vw - 2rem));
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  display: grid;
+  gap: 0.5rem;
   font-size: 0.8rem;
   line-height: 1.55;
-  color: var(--muted);
+
+  /* The grid above would otherwise override the browser's display: none on a closed popover. */
+  &:not(:popover-open) {
+    display: none;
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & strong {
+    font-weight: 600;
+  }
+
+  & .term {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
 }

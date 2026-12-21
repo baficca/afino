@@ -90,22 +90,39 @@
         </div>
         <div class="drawer-panel" role="tabpanel" id="panel-yin" aria-labelledby="tab-yin" data-tab="yin">
           <figure>
-            <figcaption class="label">Onda · o período detectado</figcaption>
+            <figcaption>
+              <span class="label">Onda</span>
+              <button class="chart-info" type="button" popovertarget="tip-period" aria-label="Sobre este gráfico">?</button>
+            </figcaption>
             <canvas class="period-chart" aria-hidden="true"></canvas>
-            <p class="chart-note">O trecho destacado é um período: a parte da onda que se repete. Quanto mais curto, mais aguda a nota.</p>
           </figure>
+          <div class="popover chart-tip" id="tip-period" popover>
+            <p><strong>O período detectado.</strong> O trecho destacado é um período: a parte da onda que se repete. Quanto mais curto o período, mais aguda a nota.</p>
+          </div>
           <figure>
-            <figcaption class="label">Onde a onda se repete · CMNDF</figcaption>
+            <figcaption>
+              <span class="label">Onde a onda se repete</span>
+              <button class="chart-info" type="button" popovertarget="tip-cmndf" aria-label="Sobre este gráfico">?</button>
+            </figcaption>
             <canvas class="cmndf-chart tall" aria-hidden="true"></canvas>
-            <p class="chart-note">O YIN compara a onda com uma cópia dela mesma, deslocada um pouco de cada vez. A curva mostra a diferença em cada deslocamento: onde ela cai perto de zero, a cópia se encaixa. O primeiro vale abaixo do limiar é o período da nota.</p>
           </figure>
+          <div class="popover chart-tip" id="tip-cmndf" popover>
+            <p><strong>CMNDF.</strong> O YIN compara a onda com uma cópia dela mesma, deslocada um pouco de cada vez, e mede o quanto as duas diferem. Perto de 1, não se parecem; perto de 0, a cópia se encaixa.</p>
+            <p>A onda se repete a cada ciclo, então a curva tem vários vales. O primeiro abaixo do limiar é um ciclo: o período da nota.</p>
+            <p class="term">CMNDF: função de diferença normalizada pela média acumulada.</p>
+          </div>
         </div>
         <div class="drawer-panel" role="tabpanel" id="panel-fft" aria-labelledby="tab-fft" data-tab="fft" hidden>
           <figure>
-            <figcaption class="label">Espectro · o pico mais alto nem sempre é a nota</figcaption>
+            <figcaption>
+              <span class="label">Espectro</span>
+              <button class="chart-info" type="button" popovertarget="tip-spectrum" aria-label="Sobre este gráfico">?</button>
+            </figcaption>
             <canvas class="spectrum-chart tall" aria-hidden="true"></canvas>
-            <p class="chart-note">A força de cada frequência no som. A corda soa a nota e seus harmônicos juntos, e o pico mais alto às vezes é um harmônico, uma oitava acima. O YIN não cai nessa.</p>
           </figure>
+          <div class="popover chart-tip" id="tip-spectrum" popover>
+            <p><strong>O pico mais alto nem sempre é a nota.</strong> O espectro mostra a força de cada frequência no som. A corda soa a nota e seus harmônicos juntos, e o pico mais alto às vezes é um harmônico, uma oitava acima. O YIN não cai nessa.</p>
+          </div>
         </div>
       </aside>
 

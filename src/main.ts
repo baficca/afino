@@ -9,6 +9,7 @@ import { createAlgorithmView } from "./ui/algorithm-view";
 import { mountControls } from "./ui/controls";
 import { createDebugOverlay, isDebugEnabled } from "./ui/debug-overlay";
 import { drawTeaser } from "./ui/teaser";
+import { mountTips } from "./ui/tips";
 import { createTunerView, type TunerState } from "./ui/tuner-view";
 import { drawWave } from "./ui/wave";
 
@@ -57,6 +58,7 @@ let startAttempt = 0;
 
 const drawerElement = document.querySelector<HTMLElement>(".algorithm-drawer") as HTMLElement;
 const renderAlgorithm = createAlgorithmView(drawerElement, text);
+mountTips(drawerElement.querySelectorAll<HTMLElement>(".chart-info"), drawerElement);
 
 /** While the tuner isn't listening, the render loop is stopped, so the empty charts are drawn here. */
 function renderIdleAlgorithm() {

@@ -77,7 +77,8 @@ export function createAlgorithmDrawer(options: AlgorithmDrawerOptions): Algorith
 
   drawer.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      close();
+      // Escape closes an open explanation first (the popover handles that), not the drawer under it.
+      if (!drawer.querySelector(":popover-open")) close();
       return;
     }
     // Arrow keys move between tabs, as in the ARIA tabs pattern, wrapping around.
