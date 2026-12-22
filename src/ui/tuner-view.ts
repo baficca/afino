@@ -106,6 +106,8 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
       item.innerHTML = stringContentHtml(note.letter, note.octave);
       item.dataset.label = `${text.stringLabel(index + 1)}, ${note.letter}${note.octave}`;
       item.setAttribute("aria-label", item.dataset.label);
+      // Staggers the strings in the entrance from the cover (view-transition.css).
+      item.style.setProperty("--string-index", String(index));
       return item;
     });
     if (stringItems.length > 0) stringList.replaceChildren(...stringItems);

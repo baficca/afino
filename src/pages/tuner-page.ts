@@ -37,19 +37,25 @@ export function renderTunerPage({ page, ui, explanation }: TunerPageContent): st
     <title>${page.title}</title>
     <meta name="description" content="${page.description}" />
     <script>
-      // Arriving from the language cover in a view transition: mark the page
-      // so the rest of the tuner comes in after the ring and the name
-      // (view-transition.css). It has to run before the first frame, so it's
-      // inline. The class goes away once the last piece is in.
-      const ENTRANCE_DURATION_MS = 1200; // just over the last delay (640 ms) plus the animation (520 ms)
-      addEventListener("pagereveal", (event) => {
-        const referrer = document.referrer ? new URL(document.referrer) : null;
-        const cameFromCover = referrer?.origin === location.origin && referrer.pathname === "/";
-        if (!event.viewTransition || !cameFromCover) return;
-        const root = document.documentElement;
-        root.classList.add("arriving-from-cover");
-        setTimeout(() => root.classList.remove("arriving-from-cover"), ENTRANCE_DURATION_MS);
-      });
+      // The hero's entrance plays while the page has one of these classes:
+      // "entering" on a direct load (tuner.css), "entering-from-cover" when
+      // it arrives from the language cover in a view transition
+      // (view-transition.css). They have to be set before the first frame,
+      // so this is inline. They go away once the entrance is over, so nothing
+      // replays later (a new preset's strings, a state change).
+      const ENTRANCE_END_MS = 2400; // just over the cover arrival's last piece (the ripple, ending near 2100 ms)
+      const root = document.documentElement;
+      root.classList.add("entering");
+      addEventListener(
+        "pagereveal",
+        (event) => {
+          const referrer = document.referrer ? new URL(document.referrer) : null;
+          const cameFromCover = referrer?.origin === location.origin && referrer.pathname === "/";
+          if (event.viewTransition && cameFromCover) root.classList.replace("entering", "entering-from-cover");
+        },
+        { once: true },
+      );
+      setTimeout(() => root.classList.remove("entering", "entering-from-cover"), ENTRANCE_END_MS);
     </script>
     <link rel="stylesheet" href="/src/styles/global.css" />
     <script type="module" src="/src/main.ts"></script>
