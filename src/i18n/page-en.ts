@@ -24,6 +24,8 @@ export const pageEn: PageText = {
   fftTab: "Compare with FFT",
   close: "Close",
   chartInfoLabel: "About this chart",
+  repositoryLink: "Source on GitHub",
+  portfolioLink: "thebarba.dev",
   periodChartTitle: "Wave",
   periodChartTip:
     "<p><strong>The detected period.</strong> The highlighted stretch is one period: the part of the wave that repeats. The shorter the period, the higher the note.</p>",

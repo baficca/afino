@@ -27,6 +27,9 @@ export const pagePt = {
   fftTab: "Comparar com FFT",
   close: "Fechar",
   chartInfoLabel: "Sobre este gráfico",
+  /** Footer links (spec §12). */
+  repositoryLink: "Código no GitHub",
+  portfolioLink: "thebarba.dev",
   periodChartTitle: "Onda",
   /** HTML */
   periodChartTip:

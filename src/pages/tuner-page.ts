@@ -13,6 +13,10 @@ export interface TunerPageContent {
   explanation: Explanation;
 }
 
+/** Where the footer links to (spec §12). */
+const REPOSITORY_URL = "https://github.com/baficca/afino";
+const PORTFOLIO_URL = "https://thebarba.dev";
+
 /** Blocks are numbered 01, 02… */
 const BLOCK_NUMBER_DIGITS = 2;
 
@@ -56,6 +60,7 @@ ${renderExplanation(page, explanation)}
 ${renderDrawer(page)}
       <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-announcer></div>
     </main>
+${renderFooter(page)}
   </body>
 </html>
 `;
@@ -176,6 +181,13 @@ ${paragraphs}${termTips}
           <div class="illustration-actions">${liveLink}${replayCountdown}
           </div>
         </section>`;
+}
+
+function renderFooter(page: PageText): string {
+  return `    <footer class="site-footer">
+      <a href="${REPOSITORY_URL}">${page.repositoryLink}</a>
+      <a href="${PORTFOLIO_URL}">${page.portfolioLink}</a>
+    </footer>`;
 }
 
 /** The copy comes from Markdown files, so it's escaped before going into the HTML. */
