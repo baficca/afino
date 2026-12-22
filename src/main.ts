@@ -15,6 +15,7 @@ import { createAlgorithmDrawer } from "./ui/algorithm-drawer";
 import { createAlgorithmView } from "./ui/algorithm-view";
 import { mountControls } from "./ui/controls";
 import { createDebugOverlay, isDebugEnabled } from "./ui/debug-overlay";
+import { playEntrance } from "./ui/entrance";
 import { drawTeaser } from "./ui/teaser";
 import { mountTips } from "./ui/tips";
 import { createTunerView, type TunerState } from "./ui/tuner-view";
@@ -56,6 +57,8 @@ const controls = mountControls({
   },
 });
 view.setPreset(currentPreset());
+// The strings are in, so the entrance can play them in too.
+window.heroEntrance?.then((entrance) => playEntrance(hero, entrance));
 
 // ------------------------------------------------------------ lifecycle
 let state: TunerState = "idle";

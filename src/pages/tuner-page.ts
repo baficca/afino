@@ -37,25 +37,31 @@ export function renderTunerPage({ page, ui, explanation }: TunerPageContent): st
     <title>${page.title}</title>
     <meta name="description" content="${page.description}" />
     <script>
-      // The hero's entrance plays while the page has one of these classes:
-      // "entering" on a direct load (tuner.css), "entering-from-cover" when
-      // it arrives from the language cover in a view transition
-      // (view-transition.css). They have to be set before the first frame,
-      // so this is inline. They go away once the entrance is over, so nothing
-      // replays later (a new preset's strings, a state change).
-      const ENTRANCE_END_MS = 2400; // just over the cover arrival's last piece (the ripple, ending near 2100 ms)
+      // Picks the hero's entrance (src/ui/entrance.ts) before the first frame,
+      // so it's inline. Until the entrance plays, a class hides its pieces
+      // (tuner.css): "entering" on a direct load, "entering-from-cover" when
+      // arriving from the language cover in a view transition, which leaves
+      // the ring and the name visible for the transition to carry them in.
+      // The script module may run after the reveal, so the entrance's kind
+      // and the reveal time are handed over in a promise.
+      const SHOW_WITHOUT_SCRIPT_AFTER_MS = 3000; // if the module never runs, the pieces show anyway
       const root = document.documentElement;
       root.classList.add("entering");
-      addEventListener(
-        "pagereveal",
-        (event) => {
-          const referrer = document.referrer ? new URL(document.referrer) : null;
-          const cameFromCover = referrer?.origin === location.origin && referrer.pathname === "/";
-          if (event.viewTransition && cameFromCover) root.classList.replace("entering", "entering-from-cover");
-        },
-        { once: true },
-      );
-      setTimeout(() => root.classList.remove("entering", "entering-from-cover"), ENTRANCE_END_MS);
+      window.heroEntrance = new Promise((resolve) => {
+        if (!("onpagereveal" in window)) return resolve({ kind: "direct", revealTime: performance.now() });
+        addEventListener(
+          "pagereveal",
+          (event) => {
+            const referrer = document.referrer ? new URL(document.referrer) : null;
+            const cameFromCover = referrer?.origin === location.origin && referrer.pathname === "/";
+            const kind = event.viewTransition && cameFromCover ? "cover" : "direct";
+            if (kind === "cover") root.classList.replace("entering", "entering-from-cover");
+            resolve({ kind, revealTime: performance.now() });
+          },
+          { once: true },
+        );
+      });
+      setTimeout(() => root.classList.remove("entering", "entering-from-cover"), SHOW_WITHOUT_SCRIPT_AFTER_MS);
     </script>
     <link rel="stylesheet" href="/src/styles/global.css" />
     <script type="module" src="/src/main.ts"></script>
@@ -112,6 +118,7 @@ ${renderLanguageLink(page)}
           <div class="ring">
             <svg viewBox="0 0 300 300" aria-hidden="true">
               <circle class="halo" cx="150" cy="150" r="142" />
+              <circle class="ripple" cx="150" cy="150" r="142" />
               <circle class="track" cx="150" cy="150" r="128" />
               <circle class="closed" cx="150" cy="150" r="128" pathLength="100" />
               <path class="deviation" d="" />

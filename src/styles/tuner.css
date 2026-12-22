@@ -122,6 +122,14 @@
       opacity 80ms linear;
   }
 
+  /* Spreads out of the ring once, in the entrance from the cover (src/ui/entrance.ts). */
+  & .ripple {
+    fill: none;
+    stroke: var(--primary);
+    opacity: 0;
+    transform-origin: 150px 150px;
+  }
+
   /* Closes over the track when the note settles */
   & .closed {
     fill: none;
@@ -387,54 +395,14 @@
 }
 
 /* ---------------------------------------------------------- entrance */
-/* On a direct load, the pieces of the hero rise out of a slight blur, one
-   after another: the name and the ring first, then what surrounds them.
-   Arriving from the cover has its own entrance (view-transition.css). The
-   class is set by the inline <head> script while the entrance plays. */
-@keyframes arrive-from-blur {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-    filter: blur(6px);
-  }
-}
-
+/* The entrance (src/ui/entrance.ts) plays the hero's pieces in. Until it
+   starts, the inline <head> script's class keeps them hidden; arriving from
+   the cover, the ring and the name stay visible for the view transition to
+   carry them in. */
 @media (prefers-reduced-motion: no-preference) {
-  .entering .hero {
-    & .brand,
-    & .ring,
-    & .controls,
-    & .top-links,
-    & .strings,
-    & .hint,
-    & .algorithm-launcher {
-      animation: arrive-from-blur 520ms var(--ease-out) backwards;
-    }
-
-    /* The ring is the largest piece, so it takes a little longer. */
-    & .ring {
-      animation-duration: 700ms;
-      animation-delay: 80ms;
-    }
-
-    & .controls {
-      animation-delay: 160ms;
-    }
-
-    & .top-links {
-      animation-delay: 210ms;
-    }
-
-    & .strings {
-      animation-delay: 280ms;
-    }
-
-    & .hint {
-      animation-delay: 330ms;
-    }
-
-    & .algorithm-launcher {
-      animation-delay: 400ms;
-    }
+  :is(.entering, .entering-from-cover) .hero :is(.controls, .top-links, .strings, .hint, .algorithm-launcher),
+  .entering .hero :is(.brand, .ring),
+  .entering-from-cover .hero .overlay-idle .start-button {
+    opacity: 0;
   }
 }
