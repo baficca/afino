@@ -4,6 +4,7 @@
 
 import { isLanguage } from "./i18n/language";
 import { browserLanguage, saveLanguage } from "./i18n/saved-language";
+import { registerServiceWorker } from "./pwa/service-worker";
 import { fitCanvas } from "./ui/canvas";
 import { palette } from "./ui/colors";
 
@@ -104,3 +105,5 @@ cover.querySelector(".cover-languages")?.addEventListener("click", (event) => {
   cover.classList.add("leaving");
   setTimeout(() => location.assign(link.href), LEAVE_DURATION_MS);
 });
+
+registerServiceWorker();

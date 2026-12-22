@@ -5,6 +5,7 @@ import { saveLanguage } from "./i18n/saved-language";
 import { uiTextForDocument } from "./i18n/ui-text";
 import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
+import { registerServiceWorker } from "./pwa/service-worker";
 import { createDisplayModel, type DisplayState } from "./tuner/display";
 import { presetById } from "./tuner/presets";
 import { isAlgorithmTab, loadSettings, saveSettings } from "./tuner/settings";
@@ -180,6 +181,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   renderIdleAlgorithm();
 });
 
+registerServiceWorker();
 setState("idle");
 pitchSource.permission().then((permission) => {
   if (permission === "granted") {
