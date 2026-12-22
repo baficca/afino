@@ -13,6 +13,16 @@
 //
 // Each entrance is a list of steps, timed from the start of the entrance.
 
+import {
+  ARC_EMPTY,
+  ARC_FULL,
+  type MotionStep,
+  POP_FROM_BLUR,
+  playSteps,
+  prefersReducedMotion,
+  RISE_FROM_BLUR,
+  TRACE_EASING,
+} from "./choreography";
 import { palette } from "./colors";
 
 export type EntranceKind = "direct" | "cover";
@@ -34,41 +44,19 @@ declare global {
 /** Classes the inline <head> script sets to hide the pieces until the entrance plays them in. */
 const ENTERING_CLASSES = ["entering", "entering-from-cover"];
 
-interface EntranceStep {
-  /** The pieces of the hero it moves. Several are staggered in document order. */
-  selector: string;
-  /** Where each piece comes from; it ends at its own style. */
-  keyframes: Keyframe[];
-  startMs: number;
-  durationMs: number;
-  /** A CSS easing, or the name of an easing token in tokens.css. */
-  easing: string;
-  /** Delay between one piece and the next, when the selector matches several. */
-  staggerMs?: number;
-  /** "backwards" keeps the piece at its first keyframe until its start. */
-  fill?: FillMode;
-}
-
 // ------------------------------------------------------------- keyframes
-const RISE_FROM_BLUR: Keyframe[] = [{ offset: 0, opacity: 0, translate: "0 12px", filter: "blur(6px)" }];
 const DESCEND_FROM_BLUR: Keyframe[] = [{ offset: 0, opacity: 0, translate: "0 -10px", filter: "blur(6px)" }];
-const POP_FROM_BLUR: Keyframe[] = [{ offset: 0, opacity: 0, scale: 0.8, filter: "blur(8px)" }];
 const PLUCK_IN: Keyframe[] = [{ offset: 0, opacity: 0, translate: "0 8px", filter: "blur(4px)" }];
 const DOT_POP: Keyframe[] = [{ offset: 0, scale: 0 }];
 
-/** The arc around the ring is drawn with stroke-dashoffset over a pathLength of 100. */
-const ARC_EMPTY = 100;
-const ARC_FULL = 0;
 /** Fraction of the sweep at which the arc closes; it glows until it fades. */
 const SWEEP_CLOSED_AT = 0.55;
 const SWEEP_FADE_FROM = 0.75;
 const SWEEP_GLOW_RADIUS = "10px";
-/** An ease-in-out (cubic): the sweep starts and closes gently. */
-const SWEEP_EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 function sweepKeyframes(glowColor: string): Keyframe[] {
   return [
-    { offset: 0, strokeDashoffset: ARC_EMPTY, filter: `drop-shadow(0 0 0 ${glowColor})`, easing: SWEEP_EASING },
+    { offset: 0, strokeDashoffset: ARC_EMPTY, filter: `drop-shadow(0 0 0 ${glowColor})`, easing: TRACE_EASING },
     {
       offset: SWEEP_CLOSED_AT,
       strokeDashoffset: ARC_FULL,
@@ -93,7 +81,7 @@ const RIPPLE: Keyframe[] = [
 const PIECE_DURATION_MS = 520;
 
 /** On a direct load, everything rises in this order, this far apart. */
-const DIRECT_ENTRANCE: EntranceStep[] = [
+const DIRECT_ENTRANCE: MotionStep[] = [
   { selector: ".brand", keyframes: RISE_FROM_BLUR, startMs: 0, durationMs: PIECE_DURATION_MS, easing: "--ease-out" },
   // The ring is the largest piece, so it takes a little longer.
   { selector: ".ring", keyframes: RISE_FROM_BLUR, startMs: 80, durationMs: 700, easing: "--ease-out" },
@@ -137,7 +125,7 @@ const RIPPLE_DURATION_MS = 1100;
 const STRINGS_START_MS = 820;
 const STRING_STAGGER_MS = 70;
 
-function coverEntrance(glowColor: string): EntranceStep[] {
+function coverEntrance(glowColor: string): MotionStep[] {
   return [
     {
       selector: ".ring .closed",
@@ -199,31 +187,13 @@ function coverEntrance(glowColor: string): EntranceStep[] {
 
 /** Plays the entrance once. Without motion, it only shows the pieces. */
 export function playEntrance(hero: HTMLElement, { kind, revealTime }: Entrance) {
-  const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!prefersReducedMotion) {
+  if (!prefersReducedMotion()) {
     const steps = kind === "cover" ? coverEntrance(palette().primary) : DIRECT_ENTRANCE;
     // From the cover, the entrance keeps time with the view transition, which
     // started at the reveal; a direct load starts now, whenever this runs.
     const elapsedMs = kind === "cover" ? performance.now() - revealTime : 0;
-    for (const step of steps) playStep(hero, step, elapsedMs);
+    playSteps(hero, steps, elapsedMs);
   }
   // The animations now hold the pieces at their first keyframe.
   document.documentElement.classList.remove(...ENTERING_CLASSES);
-}
-
-function playStep(hero: HTMLElement, step: EntranceStep, elapsedMs: number) {
-  const easing = step.easing.startsWith("--") ? easingToken(step.easing) : step.easing;
-  hero.querySelectorAll(step.selector).forEach((element, index) => {
-    element.animate(step.keyframes, {
-      delay: step.startMs + index * (step.staggerMs ?? 0) - elapsedMs,
-      duration: step.durationMs,
-      easing,
-      fill: step.fill ?? "backwards",
-    });
-  });
-}
-
-/** An easing defined once in tokens.css, as a string the Web Animations API takes. */
-function easingToken(token: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 }
