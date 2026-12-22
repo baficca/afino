@@ -1,0 +1,9 @@
+# Cache headers for the static host (spec §12).
+
+# The service worker is checked on every visit, so a new version is found right away.
+/sw.js
+  Cache-Control: no-cache
+
+# Built assets have a content hash in their names, so they never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
