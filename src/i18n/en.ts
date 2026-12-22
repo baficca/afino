@@ -22,6 +22,13 @@ export const en: UiText = {
   privacy: "Audio is processed on your device and never leaves it.",
   iosPermissionNote: "iPhone and iPad may ask for the microphone every time the app opens.",
   deniedHelp: "Allow the microphone in the site settings (the icon next to the address) and try again.",
+  install: {
+    button: "Install the app",
+    hintTitle: "Install the app:",
+    iosSteps: ["tap Share", "Add to Home Screen"],
+    browserMenuSteps: ["open the browser menu", "Add to Home screen"],
+    dismiss: "Dismiss",
+  },
   inTune: "in tune",
   /** How a note is announced to screen readers: by its letter in English. */
   spokenNote: (letter: string, _solfege: string, octave: number) => `${letter.replace("♯", " sharp")} ${octave}`,

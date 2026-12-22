@@ -5,6 +5,7 @@ import { saveLanguage } from "./i18n/saved-language";
 import { uiTextForDocument } from "./i18n/ui-text";
 import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
+import { mountInstallPrompt } from "./pwa/install-prompt";
 import { registerServiceWorker } from "./pwa/service-worker";
 import { createScreenWakeLock } from "./pwa/wake-lock";
 import { createDisplayModel, type DisplayState } from "./tuner/display";
@@ -33,6 +34,7 @@ const displayModel = createDisplayModel(() => ({ preset: currentPreset(), a4Freq
 const view = createTunerView(hero, announcer, text);
 const debugOverlay = isDebugEnabled() ? createDebugOverlay() : null;
 const screenWakeLock = createScreenWakeLock();
+const installPrompt = mountInstallPrompt(hero, text);
 
 const controls = mountControls({
   root: hero,
@@ -112,6 +114,7 @@ for (const link of document.querySelectorAll<HTMLElement>("[data-open-drawer]"))
 function setState(nextState: TunerState) {
   state = nextState;
   view.setState(nextState);
+  installPrompt.setTuning(nextState === "active");
   if (nextState === "active") {
     screenWakeLock.hold();
     return;

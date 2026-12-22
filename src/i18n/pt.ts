@@ -23,6 +23,16 @@ export const pt = {
   privacy: "O áudio é processado no seu dispositivo e nunca sai dele.",
   iosPermissionNote: "O iPhone e o iPad podem pedir o microfone sempre que o app abrir.",
   deniedHelp: "Permita o microfone nas configurações do site (ícone ao lado do endereço) e tente de novo.",
+  /** Installing the app (spec §8): a button where the browser offers it, two steps where it doesn't. */
+  install: {
+    button: "Instalar o app",
+    hintTitle: "Instale o app:",
+    /** On iPhone and iPad, from the share sheet. */
+    iosSteps: ["toque em Compartilhar", "Adicionar à Tela de Início"],
+    /** On other phones whose browser can't offer it from the page. */
+    browserMenuSteps: ["abra o menu do navegador", "Adicionar à tela inicial"],
+    dismiss: "Dispensar",
+  },
   inTune: "afinado",
   /** How a note is announced to screen readers: by its solfège name in Portuguese. */
   spokenNote: (_letter: string, solfege: string, octave: number) => `${solfege} ${octave}`,

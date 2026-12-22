@@ -1,0 +1,70 @@
+/* Installing the app (spec §8), under "See the algorithm": a subtle button
+   where the browser offers it, or the two home screen steps. */
+.algorithm-launcher {
+  row-gap: 0.9rem;
+}
+
+.install-button,
+.install-hint {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.install-button {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 200ms;
+
+  &:hover {
+    color: var(--foreground);
+  }
+}
+
+/* Flows like one sentence, so it wraps at most to a second line:
+   "Install the app: 1 tap Share  2 Add to Home Screen  ✕" */
+.install-hint {
+  margin: 0;
+  max-width: 28rem;
+  text-align: center;
+  text-wrap: balance;
+
+  & ol {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: install-step;
+  }
+
+  /* "1 tap Share", with the number in the primary color */
+  & li {
+    display: inline-block;
+    margin-inline-start: 0.6em;
+    /* Each step breaks as a whole, never between its number and its text. */
+    white-space: nowrap;
+    counter-increment: install-step;
+
+    &::before {
+      content: counter(install-step) " ";
+      color: var(--primary-tint);
+    }
+  }
+}
+
+.install-dismiss {
+  margin-inline-start: 0.4em;
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  color: var(--muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--foreground);
+  }
+}

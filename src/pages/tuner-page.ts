@@ -130,6 +130,8 @@ ${renderLanguageLink(page)}
             <canvas class="teaser" aria-hidden="true"></canvas>
             ${page.seeAlgorithm}
           </button>
+          <button class="install-button" type="button" hidden>${ui.install.button}</button>
+          <p class="install-hint" hidden></p>
         </div>
       </section>`;
 }
