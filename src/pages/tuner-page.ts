@@ -5,6 +5,7 @@
 import type { PageText } from "../i18n/page-pt";
 import type { UiText } from "../i18n/pt";
 import { A4_STANDARD_FREQUENCY } from "../tuner/settings";
+import { STRING_PLACEHOLDER_HTML } from "../ui/string-list";
 import { type Explanation, type ExplanationBlock, termTipId } from "./explanation-content";
 
 export interface TunerPageContent {
@@ -126,8 +127,8 @@ ${renderLanguageLink(page)}
             </div>
           </div>
 
-          <ol class="strings" aria-label="${page.stringsLabel}"></ol>
-          <p class="hint"></p>
+          <ol class="strings" aria-label="${page.stringsLabel}">${STRING_PLACEHOLDER_HTML}</ol>
+          <p class="hint">${ui.privacy}</p>
         </div>
 
         <div class="algorithm-launcher">

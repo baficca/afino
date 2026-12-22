@@ -6,6 +6,7 @@ import type { UiText } from "../i18n/pt";
 import { DISPLAY, type DisplayState } from "../tuner/display";
 import type { Preset } from "../tuner/presets";
 import { isIos } from "./platform";
+import { STRING_PLACEHOLDER_HTML, stringContentHtml } from "./string-list";
 
 export type TunerState = "idle" | "starting" | "active" | "denied";
 
@@ -102,12 +103,13 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     stringItems = (preset.strings ?? []).map((midiNumber, index) => {
       const note = noteFromMidiNumber(midiNumber);
       const item = document.createElement("li");
-      item.innerHTML = `<i aria-hidden="true"></i><span>${note.letter}<sub>${note.octave}</sub></span>`;
+      item.innerHTML = stringContentHtml(note.letter, note.octave);
       item.dataset.label = `${text.stringLabel(index + 1)}, ${note.letter}${note.octave}`;
       item.setAttribute("aria-label", item.dataset.label);
       return item;
     });
-    stringList.replaceChildren(...stringItems);
+    if (stringItems.length > 0) stringList.replaceChildren(...stringItems);
+    else stringList.innerHTML = STRING_PLACEHOLDER_HTML;
     clearReadout();
   }
 

@@ -281,8 +281,9 @@
   gap: 1.4rem;
   transition: opacity 300ms;
 
-  &:empty {
-    display: none;
+  /* Keeps the row's height when there are no strings (src/ui/string-list.ts). */
+  & .string-placeholder {
+    visibility: hidden;
   }
 
   & li {
