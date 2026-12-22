@@ -79,19 +79,11 @@
       background 200ms,
       box-shadow 200ms;
 
+    /* Both languages weigh the same: neither is suggested over the other. */
     &:hover {
       scale: 1.03;
-    }
-
-    /* The browser's language */
-    &.likely {
-      background: var(--primary);
       border-color: var(--primary);
-      color: var(--background);
-
-      &:hover {
-        box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 18%, transparent);
-      }
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 12%, transparent);
     }
   }
 }

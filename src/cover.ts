@@ -3,7 +3,7 @@
 // the ring and the name travel on to the tuner in the view transition.
 
 import { isLanguage } from "./i18n/language";
-import { browserLanguage, saveLanguage } from "./i18n/saved-language";
+import { saveLanguage } from "./i18n/saved-language";
 import { registerServiceWorker } from "./pwa/service-worker";
 import { fitCanvas } from "./ui/canvas";
 import { palette } from "./ui/colors";
@@ -39,9 +39,6 @@ const LEAVE_DURATION_MS = 320;
 const cover = document.querySelector<HTMLElement>(".cover") as HTMLElement;
 const canvas = document.querySelector<HTMLCanvasElement>(".cover-wave") as HTMLCanvasElement;
 const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-// The browser's language is highlighted in the primary color.
-cover.querySelector(`[data-language="${browserLanguage()}"]`)?.classList.add("likely");
 
 /** When the visitor picked a language, in ms (requestAnimationFrame time), or null before that. */
 let leaveStartTime: number | null = null;

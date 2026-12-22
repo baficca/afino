@@ -20,12 +20,3 @@ export function savedLanguage(): Language | null {
     return null;
   }
 }
-
-/** The first of the browser's preferred languages that the site has, or English. */
-export function browserLanguage(): Language {
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const [primaryLanguage] = tag.toLowerCase().split("-");
-    if (isLanguage(primaryLanguage)) return primaryLanguage;
-  }
-  return "en";
-}
