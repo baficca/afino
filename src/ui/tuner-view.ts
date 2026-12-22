@@ -5,6 +5,7 @@ import { noteFromMidiNumber, solfegeName } from "../dsp/notes";
 import type { UiText } from "../i18n/pt";
 import { DISPLAY, type DisplayState } from "../tuner/display";
 import type { Preset } from "../tuner/presets";
+import { isIos } from "./platform";
 
 export type TunerState = "idle" | "starting" | "active" | "denied";
 
@@ -194,14 +195,6 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
   }
 
   return { setState, setMicrophoneAllowed, setPreset, render };
-}
-
-/** iPhone, iPod, or iPad (which reports itself as a Mac with a touch screen). */
-function isIos(): boolean {
-  const isIphoneOrIpod = /iPhone|iPod/.test(navigator.userAgent);
-  const isIpad =
-    /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  return isIphoneOrIpod || isIpad;
 }
 
 /** Formats with an explicit sign and one decimal: "+3,2", "−1,0", or "0,0". */
