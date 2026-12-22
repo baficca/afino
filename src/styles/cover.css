@@ -26,6 +26,10 @@
       fill: none;
       stroke: var(--border);
       stroke-width: 2;
+      /* Traced around from the top in the entrance: pathLength is 100. */
+      stroke-dasharray: 100;
+      rotate: -90deg;
+      transform-origin: 150px 150px;
     }
   }
 
@@ -44,6 +48,11 @@
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1;
+
+  /* One span per letter, so each can move on its own */
+  & span {
+    display: inline-block;
+  }
 }
 
 .cover-tagline {
@@ -54,6 +63,9 @@
 
   & span {
     display: block;
+  }
+
+  & [lang="en"] {
     font-size: 0.85rem;
     opacity: 0.75;
   }
@@ -88,34 +100,20 @@
   }
 }
 
-/* Entrance: each piece rises out of a slight blur, one after another. */
-@keyframes rise-from-blur {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-    filter: blur(6px);
-  }
-}
-
+/* The entrance (src/ui/cover-entrance.ts) plays these pieces in. Until it
+   starts, the inline <head> script's class keeps them hidden. */
 @media (prefers-reduced-motion: no-preference) {
-  .cover > * {
-    animation: rise-from-blur 600ms var(--ease-out) backwards;
-  }
+  .entering .cover {
+    & .cover-ring circle {
+      stroke-dashoffset: 100;
+    }
 
-  .cover-ring {
-    animation-duration: 900ms;
-  }
-
-  .cover-title {
-    animation-delay: 150ms;
-  }
-
-  .cover-tagline {
-    animation-delay: 230ms;
-  }
-
-  .cover-languages {
-    animation-delay: 310ms;
+    & .cover-wave,
+    & .cover-title span,
+    & .cover-tagline span,
+    & .cover-languages a {
+      opacity: 0;
+    }
   }
 }
 

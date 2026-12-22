@@ -7,6 +7,7 @@ import { saveLanguage } from "./i18n/saved-language";
 import { registerServiceWorker } from "./pwa/service-worker";
 import { fitCanvas } from "./ui/canvas";
 import { palette } from "./ui/colors";
+import { playCoverEntrance, STRING_PLUCK_MS } from "./ui/cover-entrance";
 
 const MILLISECONDS_PER_SECOND = 1000;
 const FULL_TURN = 2 * Math.PI;
@@ -35,10 +36,21 @@ const WAVE_LINE_WIDTH = 2;
 const PIXELS_PER_POINT = 2;
 /** After a language is picked: the wave flattens and the text fades in this time, then the page changes. */
 const LEAVE_DURATION_MS = 320;
+/**
+ * The pluck in the entrance: the string is still until the ring closes, then
+ * the wave swings out to this much more than its size and decays back, like a
+ * plucked string. The swing grows in this many seconds and decays in these.
+ */
+const PLUCK_OVERSHOOT = 0.7;
+const PLUCK_ATTACK_SECONDS = 0.06;
+const PLUCK_DECAY_SECONDS = 0.45;
 
 const cover = document.querySelector<HTMLElement>(".cover") as HTMLElement;
 const canvas = document.querySelector<HTMLCanvasElement>(".cover-wave") as HTMLCanvasElement;
 const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+/** When the entrance started, or null without motion (the string is already sounding). */
+const entranceStartTime = playCoverEntrance(cover);
 
 /** When the visitor picked a language, in ms (requestAnimationFrame time), or null before that. */
 let leaveStartTime: number | null = null;
@@ -50,6 +62,7 @@ function drawWave(now: number) {
   const breath = BREATH_LOWEST + (1 - BREATH_LOWEST) * (0.5 + 0.5 * Math.sin(seconds * BREATH_SPEED));
   const leaveProgress = leaveStartTime === null ? 0 : Math.min(1, (now - leaveStartTime) / LEAVE_DURATION_MS);
   const remainingHeight = 1 - leaveProgress;
+  const pluck = pluckAmplitude(now);
 
   const stroke = (color: string, lineWidth: number, phaseOffset: number, scale: number) => {
     context.strokeStyle = color;
@@ -64,7 +77,7 @@ function drawWave(now: number) {
       });
       // Tapers to nothing at both sides, where the wave meets the ring.
       const taper = Math.sin((x / width) * Math.PI);
-      const y = height / 2 - value * height * WAVE_HEIGHT * breath * remainingHeight * scale * taper;
+      const y = height / 2 - value * height * WAVE_HEIGHT * breath * pluck * remainingHeight * scale * taper;
       if (x === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     }
@@ -72,6 +85,16 @@ function drawWave(now: number) {
   };
   stroke(colors.border, ECHO_LINE_WIDTH, ECHO_PHASE_OFFSET, ECHO_SCALE);
   stroke(colors.primary, WAVE_LINE_WIDTH, 0, 1);
+}
+
+/** How far the string swings at `now`: 0 at rest before the pluck, above 1 right after it, settling to 1 (its normal size). */
+function pluckAmplitude(now: number): number {
+  if (entranceStartTime === null) return 1;
+  const secondsSincePluck = (now - entranceStartTime - STRING_PLUCK_MS) / MILLISECONDS_PER_SECOND;
+  if (secondsSincePluck < 0) return 0;
+  const attack = 1 - Math.exp(-secondsSincePluck / PLUCK_ATTACK_SECONDS);
+  const decayingSwing = PLUCK_OVERSHOOT * Math.exp(-secondsSincePluck / PLUCK_DECAY_SECONDS);
+  return attack * (1 + decayingSwing);
 }
 
 function animate(now: number) {
