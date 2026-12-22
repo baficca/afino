@@ -5,5 +5,5 @@
     "types": ["node", "vite/client"],
     "allowImportingTsExtensions": true
   },
-  "include": ["vite.config.ts", "build"]
+  "include": ["vite.config.ts", "pwa-assets.config.ts", "build"]
 }

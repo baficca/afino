@@ -25,6 +25,10 @@ export function renderTunerPage({ page, ui, explanation }: TunerPageContent): st
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="rgb(244 241 234)" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="rgb(21 21 21)" />
+    <!-- Installed from the iOS share sheet: full screen, with its own name under the icon (spec §8). -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Afino" />
     <title>${page.title}</title>
     <meta name="description" content="${page.description}" />
     <script>
