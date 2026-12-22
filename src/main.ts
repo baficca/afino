@@ -6,6 +6,7 @@ import { uiTextForDocument } from "./i18n/ui-text";
 import { createMicrophoneSource } from "./pitch/microphone";
 import { PermissionDeniedError, type PitchFrame } from "./pitch/types";
 import { registerServiceWorker } from "./pwa/service-worker";
+import { createScreenWakeLock } from "./pwa/wake-lock";
 import { createDisplayModel, type DisplayState } from "./tuner/display";
 import { presetById } from "./tuner/presets";
 import { isAlgorithmTab, loadSettings, saveSettings } from "./tuner/settings";
@@ -31,6 +32,7 @@ const pitchSource = createMicrophoneSource();
 const displayModel = createDisplayModel(() => ({ preset: currentPreset(), a4Frequency: settings.a4Frequency }));
 const view = createTunerView(hero, announcer, text);
 const debugOverlay = isDebugEnabled() ? createDebugOverlay() : null;
+const screenWakeLock = createScreenWakeLock();
 
 const controls = mountControls({
   root: hero,
@@ -110,15 +112,18 @@ for (const link of document.querySelectorAll<HTMLElement>("[data-open-drawer]"))
 function setState(nextState: TunerState) {
   state = nextState;
   view.setState(nextState);
-  if (nextState !== "active") {
-    cancelAnimationFrame(animationFrameId);
-    animationFrameId = 0;
-    latestFrame = null;
-    latestDisplay = null;
-    drawWave(waveCanvas, null, 0);
-    drawTeaser(teaserCanvas, null, 0);
-    renderIdleAlgorithm();
+  if (nextState === "active") {
+    screenWakeLock.hold();
+    return;
   }
+  screenWakeLock.release();
+  cancelAnimationFrame(animationFrameId);
+  animationFrameId = 0;
+  latestFrame = null;
+  latestDisplay = null;
+  drawWave(waveCanvas, null, 0);
+  drawTeaser(teaserCanvas, null, 0);
+  renderIdleAlgorithm();
 }
 
 async function start() {
