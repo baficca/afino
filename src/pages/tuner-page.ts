@@ -191,7 +191,7 @@ ${links}
 
 /** The source on GitHub, as an icon: the footer has the same link in words. */
 function renderRepositoryIconLink(page: PageText): string {
-  return `            <a class="top-icon" href="${REPOSITORY_URL}" aria-label="${page.repositoryLink}">
+  return `            <a class="top-icon" href="${REPOSITORY_URL}" target="_blank" rel="noopener" aria-label="${page.repositoryLink}">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="${GITHUB_MARK_PATH}" /></svg>
             </a>`;
 }
@@ -234,8 +234,8 @@ ${paragraphs}${termTips}
 
 function renderFooter(page: PageText): string {
   return `    <footer class="site-footer">
-      <a href="${REPOSITORY_URL}">${page.repositoryLink}</a>
-      <a href="${PORTFOLIO_URL}">${page.portfolioLink}</a>
+      <a href="${REPOSITORY_URL}" target="_blank" rel="noopener">${page.repositoryLink}</a>
+      <a href="${PORTFOLIO_URL}" target="_blank">${page.portfolioLink}</a>
     </footer>`;
 }
 
