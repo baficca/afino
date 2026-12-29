@@ -48,3 +48,7 @@ The full explanation, with illustrations, lives on the site itself, in the "How 
 - **Vitest** checks the DSP against synthetic signals with known pitch and harmonics.
 - **vite-plugin-pwa** for the service worker and offline cache.
 - **Bun** and **Biome** for tooling.
+
+## 🚫 Name and logo
+
+The Afino name and logo are **not open for use**. All rights to them are reserved, and no license that applies to this repository's code, now or in the future, covers them. Please don't use, copy, modify, or redistribute the logo, in this or any other form, including the app icons, and don't use the name for your own project or product. Mentioning Afino to talk about it or link to it is fine. If you build something from this code, give it your own name and logo.
