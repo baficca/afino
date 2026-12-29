@@ -84,7 +84,13 @@ function renderHero(page: PageText, ui: UiText): string {
         <canvas class="hero-wave" aria-hidden="true"></canvas>
 
         <header class="top">
-          <span class="brand">afino</span>
+          <div class="brand">
+            <svg class="brand-symbol" viewBox="20 24 216 208" aria-hidden="true">
+              <path class="brand-symbol-peak" d="M36 216L128 40L220 216" />
+              <path class="brand-symbol-pointer" d="M104 168H152L128 214Z" />
+            </svg>
+            <span class="brand-name">Afino</span>
+          </div>
           <div class="controls">
             <button class="preset-button" type="button" popovertarget="preset-menu" aria-haspopup="menu">
               <span class="preset-name">${ui.presets.guitar}</span><span class="chevron" aria-hidden="true">▾</span>

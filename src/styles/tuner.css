@@ -54,9 +54,35 @@
 }
 
 .brand {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The cover's title (cover.css), smaller: it travels here from there. */
+.brand-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* The same symbol as public/favicon.svg, in the theme's color */
+.brand-symbol {
+  height: 1.25rem;
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & .brand-symbol-peak {
+    fill: none;
+    stroke-width: 30;
+  }
+
+  & .brand-symbol-pointer {
+    fill: var(--primary);
+    stroke-width: 20;
+  }
 }
 
 /* "Como funciona ↓", which scrolls to the explanation, and the language switch */
