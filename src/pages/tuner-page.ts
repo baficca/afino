@@ -53,7 +53,7 @@ export function renderTunerPage({ page, ui, explanation }: TunerPageContent): st
       // so it's inline. Until the entrance plays, a class hides its pieces
       // (tuner.css): "entering" on a direct load, "entering-from-cover" when
       // arriving from the language cover in a view transition, which leaves
-      // the ring and the name visible for the transition to carry them in.
+      // the ring and the logo visible for the transition to carry them in.
       // The script module may run after the reveal, so the entrance's kind
       // and the reveal time are handed over in a promise.
       const SHOW_WITHOUT_SCRIPT_AFTER_MS = 3000; // if the module never runs, the pieces show anyway

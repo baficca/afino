@@ -1,0 +1,30 @@
+/* The Afino logo, the symbol next to the name, at the top of the cover and in
+   the tuner's header. It's the same in both, so the view transition only has
+   to slide it from one place to the other. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* The same symbol as public/favicon.svg, in the theme's color */
+.brand-symbol {
+  height: 1.25rem;
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & .brand-symbol-peak {
+    fill: none;
+    stroke-width: 30;
+  }
+
+  & .brand-symbol-pointer {
+    fill: var(--primary);
+    stroke-width: 20;
+  }
+}

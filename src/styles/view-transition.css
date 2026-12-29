@@ -1,5 +1,5 @@
 /* Cover → tuner (spec §7): a cross-document view transition. The ring and the
-   name travel to the tuner (view-transition-name ring and brand); the rest
+   logo travel to the tuner (view-transition-name ring and brand); the rest
    cross-fades. Without support, or with reduced motion, pages just change. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -28,7 +28,7 @@
   view-transition-name: ring;
 }
 
-.cover-title,
-.hero .brand-name {
+.cover-logo,
+.hero .brand {
   view-transition-name: brand;
 }

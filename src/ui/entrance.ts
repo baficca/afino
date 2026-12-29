@@ -2,9 +2,9 @@
 //
 // The tuner's inline <head> script decides which one before the first frame
 // and hides the pieces until then (tuner.css):
-// - "direct": the name and the ring rise out of a slight blur, then what
+// - "direct": the logo and the ring rise out of a slight blur, then what
 //   surrounds them, one after another;
-// - "cover": arriving from the language cover, the ring and the name travel
+// - "cover": arriving from the language cover, the ring and the logo travel
 //   in a view transition (view-transition.css) and the tuner tunes itself in.
 //   An arc sweeps around the landing ring and closes, the same gesture as a
 //   note settling, a ripple of light spreads out from it, and the start button

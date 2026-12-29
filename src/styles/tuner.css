@@ -32,38 +32,6 @@
   margin: 0 auto;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* The cover's title (cover.css), smaller: it travels here from there. */
-.brand-name {
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-/* The same symbol as public/favicon.svg, in the theme's color */
-.brand-symbol {
-  height: 1.25rem;
-  stroke: var(--primary);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-
-  & .brand-symbol-peak {
-    fill: none;
-    stroke-width: 30;
-  }
-
-  & .brand-symbol-pointer {
-    fill: var(--primary);
-    stroke-width: 20;
-  }
-}
-
 /* "Como funciona ↓", which scrolls to the explanation, the language menu, and the source on GitHub */
 .top-links {
   display: flex;
@@ -433,7 +401,7 @@
 /* ---------------------------------------------------------- entrance */
 /* The entrance (src/ui/entrance.ts) plays the hero's pieces in. Until it
    starts, the inline <head> script's class keeps them hidden; arriving from
-   the cover, the ring and the name stay visible for the view transition to
+   the cover, the ring and the logo stay visible for the view transition to
    carry them in. */
 @media (prefers-reduced-motion: no-preference) {
   :is(.entering, .entering-from-cover) .hero :is(.controls, .top-links, .strings, .hint, .algorithm-launcher),

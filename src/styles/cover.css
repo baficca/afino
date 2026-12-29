@@ -1,17 +1,24 @@
 /* The language cover at / (spec §7) */
 .cover {
   min-height: 100svh;
-  display: grid;
-  place-content: center;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 1.75rem;
-  padding: 2rem 1.5rem;
+  /* The top matches the tuner's (tuner.css), so the logo keeps its height between the pages. */
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem max(2rem, env(safe-area-inset-bottom));
   text-align: center;
+}
+
+.cover-logo {
+  margin: 0;
 }
 
 /* Same geometry as the tuner's ring (300 × 300 viewBox, radius 128), so it can travel there. */
 .cover-ring {
   position: relative;
+  /* With the buttons' margin, centers what's between them in the space the logo leaves. */
+  margin-top: auto;
   width: min(62vw, 280px);
   aspect-ratio: 1;
 
@@ -42,19 +49,6 @@
   }
 }
 
-.cover-title {
-  margin: 0.5rem 0 0;
-  font-size: clamp(2.5rem, 9vw, 3.5rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
-
-  /* One span per letter, so each can move on its own */
-  & span {
-    display: inline-block;
-  }
-}
-
 .cover-tagline {
   margin: 0;
   font-size: 0.95rem;
@@ -77,6 +71,7 @@
   justify-content: center;
   gap: 0.75rem;
   margin-top: 0.75rem;
+  margin-bottom: auto;
 
   & a {
     min-width: 9.5rem;
@@ -109,7 +104,7 @@
     }
 
     & .cover-wave,
-    & .cover-title span,
+    & .cover-logo,
     & .cover-tagline span,
     & .cover-languages a {
       opacity: 0;
