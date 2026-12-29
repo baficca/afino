@@ -17,7 +17,7 @@
 /* Same geometry as the tuner's ring (300 × 300 viewBox, radius 128), so it can travel there. */
 .cover-ring {
   position: relative;
-  /* With the buttons' margin, centers what's between them in the space the logo leaves. */
+  /* With the footer's, centers what's between them in the space the logo and the footer leave. */
   margin-top: auto;
   width: min(62vw, 280px);
   aspect-ratio: 1;
@@ -74,7 +74,6 @@
   justify-content: center;
   gap: 0.75rem;
   margin-top: 0.75rem;
-  margin-bottom: auto;
 
   & a {
     min-width: 9.5rem;
@@ -98,6 +97,24 @@
   }
 }
 
+/* The author's site, in the style of the tuner's footer links (footer.css) */
+.cover-footer {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+
+  & a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 200ms;
+
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+}
+
 /* The entrance (src/ui/cover-entrance.ts) plays these pieces in. Until it
    starts, the inline <head> script's class keeps them hidden. */
 @media (prefers-reduced-motion: no-preference) {
@@ -109,7 +126,8 @@
     & .cover-wave,
     & .cover-logo,
     & .cover-tagline span,
-    & .cover-languages a {
+    & .cover-languages a,
+    & .cover-footer {
       opacity: 0;
     }
   }
@@ -118,7 +136,8 @@
 /* A language was picked: the text fades out before the page changes. */
 .cover.leaving {
   & .cover-tagline,
-  & .cover-languages {
+  & .cover-languages,
+  & .cover-footer {
     opacity: 0;
     translate: 0 6px;
     filter: blur(4px);

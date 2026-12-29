@@ -2,7 +2,8 @@
 // cover tunes a string. As the logo comes in, the ring is traced around from
 // the top; a string at rest appears across it, and when the ring closes the
 // string is plucked (the wave itself, in src/cover.ts). Around that moment the
-// tagline comes in line by line and the language buttons pop in.
+// tagline comes in line by line and the language buttons pop in, and the
+// footer fades in last.
 //
 // The cover's inline <head> script hides the pieces until then (cover.css).
 
@@ -38,6 +39,8 @@ const TAGLINE_LINE_DURATION_MS = 600;
 /** Both buttons pop in together: neither language comes first. */
 const BUTTONS_START_MS = 1100;
 const BUTTON_DURATION_MS = 700;
+const FOOTER_START_MS = 1500;
+const FOOTER_DURATION_MS = 600;
 
 const COVER_ENTRANCE: MotionStep[] = [
   {
@@ -75,6 +78,13 @@ const COVER_ENTRANCE: MotionStep[] = [
     startMs: BUTTONS_START_MS,
     durationMs: BUTTON_DURATION_MS,
     easing: "--spring-pop",
+  },
+  {
+    selector: ".cover-footer",
+    keyframes: FADES_IN,
+    startMs: FOOTER_START_MS,
+    durationMs: FOOTER_DURATION_MS,
+    easing: "--ease-out",
   },
 ];
 
