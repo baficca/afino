@@ -1,7 +1,7 @@
 /* "See the algorithm" button and drawer (spec §5) */
 .algorithm-launcher {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   display: grid;
   justify-items: center;
 }
@@ -65,7 +65,8 @@
     visibility 0s 420ms;
 
   &.open {
-    translate: 0 0;
+    /* Not "0 0": any translation would position the fixed popovers inside from the drawer instead of the screen. */
+    translate: none;
     visibility: visible;
     transition: translate 420ms var(--ease-out);
   }
@@ -210,11 +211,6 @@
   gap: 0.5rem;
   font-size: 0.8rem;
   line-height: 1.55;
-
-  /* The grid above would otherwise override the browser's display: none on a closed popover. */
-  &:not(:popover-open) {
-    display: none;
-  }
 
   & p {
     margin: 0;

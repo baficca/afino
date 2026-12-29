@@ -20,7 +20,9 @@
 /* ------------------------------------------------------------------ top */
 .top {
   position: relative;
-  z-index: 2;
+  /* Without `overlay` (Firefox), a closing popover leaves the top layer before it
+     fades out: the rows stack so that it still covers the ones below. */
+  z-index: 3;
   display: grid;
   grid-template-columns: auto 1fr auto;
   grid-template-areas: "brand controls links";
@@ -111,7 +113,7 @@
 /* --------------------------------------------------------------- center */
 .center {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   place-content: center;
   justify-items: center;
