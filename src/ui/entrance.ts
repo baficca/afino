@@ -8,8 +8,9 @@
 //   in a view transition (view-transition.css) and the tuner tunes itself in.
 //   An arc sweeps around the landing ring and closes, the same gesture as a
 //   note settling, a ripple of light spreads out from it, and the start button
-//   pops in inside it. Around them, the controls come down from the top, the
-//   strings are plucked in one by one, and the algorithm button rises.
+//   pops in inside it. Around them, the links come down from the top, the
+//   controls rise, the strings are plucked in one by one, and the algorithm
+//   button rises.
 //
 // Each entrance is a list of steps, timed from the start of the entrance.
 
@@ -86,14 +87,14 @@ const DIRECT_ENTRANCE: MotionStep[] = [
   // The ring is the largest piece, so it takes a little longer.
   { selector: ".ring", keyframes: RISE_FROM_BLUR, startMs: 80, durationMs: 700, easing: "--ease-out" },
   {
-    selector: ".controls",
+    selector: ".top-links",
     keyframes: RISE_FROM_BLUR,
     startMs: 160,
     durationMs: PIECE_DURATION_MS,
     easing: "--ease-out",
   },
   {
-    selector: ".top-links",
+    selector: ".controls",
     keyframes: RISE_FROM_BLUR,
     startMs: 210,
     durationMs: PIECE_DURATION_MS,
@@ -150,8 +151,14 @@ function coverEntrance(glowColor: string): MotionStep[] {
       durationMs: 700,
       easing: "--spring-pop",
     },
-    { selector: ".controls", keyframes: DESCEND_FROM_BLUR, startMs: 600, durationMs: 600, easing: "--ease-out" },
-    { selector: ".top-links", keyframes: DESCEND_FROM_BLUR, startMs: 660, durationMs: 600, easing: "--ease-out" },
+    { selector: ".top-links", keyframes: DESCEND_FROM_BLUR, startMs: 600, durationMs: 600, easing: "--ease-out" },
+    {
+      selector: ".controls",
+      keyframes: RISE_FROM_BLUR,
+      startMs: 720,
+      durationMs: PIECE_DURATION_MS,
+      easing: "--ease-out",
+    },
     {
       selector: ".strings li",
       keyframes: PLUCK_IN,

@@ -18,6 +18,9 @@ export interface TunerPageContent {
 const REPOSITORY_URL = "https://github.com/baficca/afino";
 const PORTFOLIO_URL = "https://thebarba.dev";
 
+/** The arrow of the buttons that open a menu or a panel. */
+const SELECT_CHEVRON_HTML = `<svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>`;
+
 /** Blocks are numbered 01, 02… */
 const BLOCK_NUMBER_DIGITS = 2;
 
@@ -91,29 +94,6 @@ function renderHero(page: PageText, ui: UiText): string {
             </svg>
             <span class="brand-name">Afino</span>
           </div>
-          <div class="controls">
-            <button class="preset-button" type="button" popovertarget="preset-menu" aria-haspopup="menu">
-              <span class="preset-name">${ui.presets.guitar}</span><span class="chevron" aria-hidden="true">▾</span>
-            </button>
-            <div class="popover preset-menu" id="preset-menu" popover role="menu" aria-label="${page.presetMenuLabel}"></div>
-
-            <button class="a4-button" type="button" popovertarget="a4-panel" aria-label="${ui.a4ButtonLabel(A4_STANDARD_FREQUENCY)}">
-              A4 · <span class="a4-value">${A4_STANDARD_FREQUENCY}</span> Hz
-            </button>
-            <div class="popover a4-panel" id="a4-panel" popover role="dialog" aria-label="${page.a4PanelLabel}">
-              <div class="label">${page.a4PanelTitle}</div>
-              <div class="stepper">
-                <button type="button" data-step="-1" aria-label="${page.decreaseA4}">−</button>
-                <output aria-live="polite"><span class="a4-value">${A4_STANDARD_FREQUENCY}</span> Hz</output>
-                <button type="button" data-step="1" aria-label="${page.increaseA4}">+</button>
-              </div>
-              <div class="shortcuts">
-                <button type="button" data-a4="440">440</button>
-                <button type="button" data-a4="442">442</button>
-                <button type="button" data-a4="432">432</button>
-              </div>
-            </div>
-          </div>
           <div class="top-links">
             <a class="how-link" href="#${page.explanationAnchor}">${page.howItWorksLink}</a>
 ${renderLanguageLink(page)}
@@ -146,6 +126,29 @@ ${renderLanguageLink(page)}
             </div>
           </div>
 
+          <div class="controls">
+            <button class="preset-button" type="button" popovertarget="preset-menu" aria-haspopup="menu">
+              <span class="preset-name">${ui.presets.guitar}</span>${SELECT_CHEVRON_HTML}
+            </button>
+            <div class="popover preset-menu" id="preset-menu" popover role="menu" aria-label="${page.presetMenuLabel}"></div>
+
+            <button class="a4-button" type="button" popovertarget="a4-panel" aria-label="${ui.a4ButtonLabel(A4_STANDARD_FREQUENCY)}">
+              <span>A4 · <span class="a4-value">${A4_STANDARD_FREQUENCY}</span> Hz</span>${SELECT_CHEVRON_HTML}
+            </button>
+            <div class="popover a4-panel" id="a4-panel" popover role="dialog" aria-label="${page.a4PanelLabel}">
+              <div class="label">${page.a4PanelTitle}</div>
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="${page.decreaseA4}">−</button>
+                <output aria-live="polite"><span class="a4-value">${A4_STANDARD_FREQUENCY}</span> Hz</output>
+                <button type="button" data-step="1" aria-label="${page.increaseA4}">+</button>
+              </div>
+              <div class="shortcuts">
+                <button type="button" data-a4="440">440</button>
+                <button type="button" data-a4="442">442</button>
+                <button type="button" data-a4="432">432</button>
+              </div>
+            </div>
+          </div>
           <ol class="strings" aria-label="${page.stringsLabel}">${STRING_PLACEHOLDER_HTML}</ol>
           <p class="hint">${ui.privacy}</p>
         </div>

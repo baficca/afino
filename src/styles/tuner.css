@@ -23,36 +23,13 @@
   /* Without `overlay` (Firefox), a closing popover leaves the top layer before it
      fades out: the rows stack so that it still covers the ones below. */
   z-index: 3;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas: "brand controls links";
+  display: flex;
   align-items: center;
-  gap: 2rem;
+  justify-content: space-between;
+  gap: 1rem;
   max-width: 880px;
   width: 100%;
   margin: 0 auto;
-
-  & .brand {
-    grid-area: brand;
-  }
-
-  & .controls {
-    grid-area: controls;
-  }
-
-  & .top-links {
-    grid-area: links;
-  }
-}
-
-@media (max-width: 640px) {
-  .top {
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "brand links"
-      "controls controls";
-    row-gap: 0.75rem;
-  }
 }
 
 .brand {
@@ -123,7 +100,10 @@
 
 .ring {
   position: relative;
-  width: min(78vw, 360px);
+  /* What the hero needs around the ring: header, controls, strings, hint, button, and the space between them. */
+  --height-around-ring: 25.5rem;
+  /* On short screens the ring shrinks so the button stays in view, but not below what the note needs. */
+  width: clamp(15rem, 100svh - var(--height-around-ring), min(78vw, 360px));
   aspect-ratio: 1;
 
   & svg {
