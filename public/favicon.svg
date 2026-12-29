@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <title>Afino</title>
-  <!-- Provisional icon: the tuner's ring with its target tick and a wave inside.
-       Every app icon (PWA, Apple, favicon.ico) is generated from this file
-       at build time (pwa-assets.config.ts). -->
+  <!-- The Afino symbol, centered on the site's dark background.
+       The PWA and Apple icons are generated from this file at build time;
+       favicon.ico is converted by hand (pwa-assets.config.ts). -->
   <rect width="512" height="512" fill="rgb(21 21 21)" />
-  <circle cx="256" cy="256" r="168" fill="none" stroke="rgb(164 108 250)" stroke-width="28" />
-  <line x1="256" y1="58" x2="256" y2="126" stroke="rgb(240 240 240)" stroke-width="20" stroke-linecap="round" />
-  <path d="M146 256 C182 186 218 186 256 256 S330 326 366 256" fill="none" stroke="rgb(188 142 255)" stroke-width="20" stroke-linecap="round" />
+  <!-- The symbol is drawn on a 256 × 256 grid, around (128, 128): scale it and move that center to the icon's. -->
+  <g transform="translate(256 256) scale(1.75) translate(-128 -128)" stroke="rgb(164 108 250)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 216L128 40L220 216" fill="none" stroke-width="30" />
+    <path d="M104 168H152L128 214Z" fill="rgb(164 108 250)" stroke-width="20" />
+  </g>
 </svg>
