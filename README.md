@@ -34,7 +34,7 @@ That's how Afino started. First, so I could tune without ever seeing another ad,
 
 ## 🧠 How it works
 
-Afino uses **YIN**, a pitch detection algorithm published in 2002, implemented by hand with no libraries.
+Afino uses **YIN**, a pitch detection algorithm created by **Alain de Cheveigné** and **Hideki Kawahara** and published in 2002 in [*YIN, a fundamental frequency estimator for speech and music*](https://doi.org/10.1121/1.1458024). It's implemented here by hand, with no libraries.
 
 Picking the loudest frequency in the sound often lands an octave too high on a guitar, because the second harmonic is frequently louder than the note itself. YIN instead measures how often the wave repeats. It compares the wave with shifted copies of itself, keeps the first match that's good enough, and refines the result to a precision finer than the gap between two microphone samples.
 
