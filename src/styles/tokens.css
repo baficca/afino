@@ -10,6 +10,8 @@
   --primary-tint: light-dark(rgb(190 72 0), rgb(188 142 255));
   --border: light-dark(rgb(221 216 205), rgb(39 39 39));
   --pill: light-dark(rgb(232 227 217), rgb(39 39 39));
+  /* A menu option under the mouse: darker than --pill, which marks the selected one. */
+  --menu-hover: light-dark(rgb(219 213 201), rgb(30 30 30));
 
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   /* Damped springs, sampled into linear(): position over time from 0 to 1.

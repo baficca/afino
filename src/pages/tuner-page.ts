@@ -2,6 +2,7 @@
 // The runtime script fills in what changes (readout, strings, menu); this is
 // the static structure and copy.
 
+import { HTML_LANG_BY_LANGUAGE, LANGUAGE_NAMES, LANGUAGES } from "../i18n/language";
 import type { PageText } from "../i18n/page-pt";
 import type { UiText } from "../i18n/pt";
 import { A4_STANDARD_FREQUENCY } from "../tuner/settings";
@@ -21,6 +22,10 @@ const PORTFOLIO_URL = "https://thebarba.dev";
 /** GitHub's mark, on a 16 × 16 grid (Octicons, "mark-github"). */
 const GITHUB_MARK_PATH =
   "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z";
+
+/** The usual sign for translation, 文 next to A, on a 24 × 24 grid (Material Icons, "translate"). */
+const TRANSLATE_ICON_PATH =
+  "M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z";
 
 /** The arrow of the buttons that open a menu or a panel. */
 const SELECT_CHEVRON_HTML = `<svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>`;
@@ -100,7 +105,7 @@ function renderHero(page: PageText, ui: UiText): string {
           </div>
           <div class="top-links">
             <a class="how-link" href="#${page.explanationAnchor}">${page.howItWorksLink}</a>
-${renderLanguageLink(page)}
+${renderLanguageMenu(page)}
 ${renderRepositoryIconLink(page)}
           </div>
         </header>
@@ -169,15 +174,24 @@ ${renderRepositoryIconLink(page)}
       </section>`;
 }
 
-/** The switch to the other language: a short label ("EN"), named in full for screen readers. */
-function renderLanguageLink(page: PageText): string {
-  const { language, htmlLang, shortName, name } = page.otherLanguage;
-  return `            <a class="language-link" href="/${language}/" data-language="${language}" lang="${htmlLang}" hreflang="${htmlLang}" aria-label="${name}">${shortName}</a>`;
+/** The language switch: an icon that opens a menu with a link to each language's page. */
+function renderLanguageMenu(page: PageText): string {
+  const links = LANGUAGES.map((language) => {
+    const htmlLang = HTML_LANG_BY_LANGUAGE[language];
+    const currentPage = language === page.language ? ' aria-current="page"' : "";
+    return `              <a class="menu-item" href="/${language}/" data-language="${language}" lang="${htmlLang}" hreflang="${htmlLang}"${currentPage}>${LANGUAGE_NAMES[language]}</a>`;
+  }).join("\n");
+  return `            <button class="top-icon language-button" type="button" popovertarget="language-menu" aria-expanded="false" aria-label="${page.languageMenuLabel}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${TRANSLATE_ICON_PATH}" /></svg>
+            </button>
+            <nav class="popover language-menu" id="language-menu" popover aria-label="${page.languageMenuLabel}">
+${links}
+            </nav>`;
 }
 
 /** The source on GitHub, as an icon: the footer has the same link in words. */
 function renderRepositoryIconLink(page: PageText): string {
-  return `            <a class="repository-link" href="${REPOSITORY_URL}" aria-label="${page.repositoryLink}">
+  return `            <a class="top-icon" href="${REPOSITORY_URL}" aria-label="${page.repositoryLink}">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="${GITHUB_MARK_PATH}" /></svg>
             </a>`;
 }

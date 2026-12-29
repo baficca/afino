@@ -1,9 +1,10 @@
 // Static page copy for /en/, matching page-pt.ts key for key.
-import type { Language } from "./language";
+import { HTML_LANG_BY_LANGUAGE } from "./language";
 import type { PageText } from "./page-pt";
 
 export const pageEn: PageText = {
-  htmlLang: "en",
+  language: "en",
+  htmlLang: HTML_LANG_BY_LANGUAGE.en,
   title: "Afino · Online tuner, no ads",
   description: "An ad-free online tuner for any instrument. Shows, live, how it finds the note.",
   tunerLabel: "Tuner",
@@ -15,7 +16,7 @@ export const pageEn: PageText = {
   howItWorksLink: "How it works ↓",
   explanationLabel: "How it works",
   explanationAnchor: "how-it-works",
-  otherLanguage: { language: "pt" as Language, htmlLang: "pt-BR", shortName: "PT", name: "Português" },
+  languageMenuLabel: "Language",
   stringsLabel: "Strings",
   seeAlgorithm: "See the algorithm",
   drawerLabel: "The algorithm",

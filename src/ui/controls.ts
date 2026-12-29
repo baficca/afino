@@ -26,7 +26,7 @@ export function mountControls(options: ControlsOptions): { sync(): void } {
 
   // ---------------------------------------------------------- preset menu
   const menuOption = (id: PresetId, detail: string) =>
-    `<button type="button" role="menuitemradio" data-preset="${id}" tabindex="-1"><span>${text.presets[id]}</span><small>${detail}</small></button>`;
+    `<button class="menu-item" type="button" role="menuitemradio" data-preset="${id}" tabindex="-1"><span>${text.presets[id]}</span><small>${detail}</small></button>`;
   const stringLetters = (strings: readonly number[]) =>
     strings.map((midiNumber) => noteFromMidiNumber(midiNumber).letter).join(" ");
   const instrumentOptions = PRESETS.filter((preset) => preset.strings)
