@@ -13,7 +13,7 @@ export const pageEn: PageText = {
   a4PanelTitle: "Calibration · A4",
   decreaseA4: "Lower by 1 Hz",
   increaseA4: "Raise by 1 Hz",
-  howItWorksLink: "How it works ↓",
+  howItWorksLink: "How it works",
   explanationLabel: "How it works",
   explanationAnchor: "how-it-works",
   languageMenuLabel: "Language",

@@ -14,7 +14,7 @@ export const pagePt = {
   a4PanelTitle: "Calibração · A4",
   decreaseA4: "Diminuir 1 Hz",
   increaseA4: "Aumentar 1 Hz",
-  howItWorksLink: "Como funciona ↓",
+  howItWorksLink: "Como funciona",
   explanationLabel: "Como funciona",
   /** Id of the explanation section, the target of the "Como funciona" link. */
   explanationAnchor: "como-funciona",

@@ -77,3 +77,12 @@ button {
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion */
+
+/* An icon after a link's text (the "How it works" arrow, the external-link arrow),
+   sized to the text and in its color */
+.text-icon {
+  width: 1em;
+  height: 1em;
+  margin-left: 0.25em;
+  vertical-align: -0.125em;
+}
