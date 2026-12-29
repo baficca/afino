@@ -19,7 +19,10 @@
   position: relative;
   /* With the footer's, centers what's between them in the space the logo and the footer leave. */
   margin-top: auto;
-  width: min(62vw, 280px);
+  /* What the cover needs around the ring: logo, tagline, buttons, footer, and the space between them. */
+  --height-around-ring: 22rem;
+  /* On short screens the ring shrinks so everything stays in view. */
+  width: clamp(9rem, 100svh - var(--height-around-ring), min(62vw, 280px));
   aspect-ratio: 1;
 
   & svg {
