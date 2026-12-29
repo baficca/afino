@@ -1,6 +1,15 @@
-# 🎸 Afino
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo-dark.png">
+  <img src="logo-light.png" alt="Afino logo" width="96">
+</picture>
+
+# Afino
 
 A simple-to-use tuner that works offline and shows, live, how it finds the note.
+
+</div>
 
 ## ✨ What it does
 
