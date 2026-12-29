@@ -5,7 +5,7 @@ import { noteFromMidiNumber } from "../dsp/notes";
 import type { UiText } from "../i18n/pt";
 import { PRESETS, type PresetId } from "../tuner/presets";
 import { A4_STANDARD_FREQUENCY, clampA4Frequency } from "../tuner/settings";
-import { placeBelow } from "./popover-placement";
+import { placeNextToButton } from "./popover-placement";
 
 export interface ControlsOptions {
   root: HTMLElement;
@@ -68,7 +68,7 @@ export function mountControls(options: ControlsOptions): { sync(): void } {
     const isOpen = (event as ToggleEvent).newState === "open";
     presetButton.setAttribute("aria-expanded", String(isOpen));
     if (!isOpen) return;
-    placeBelow(presetMenu, presetButton, "start");
+    placeNextToButton(presetMenu, presetButton, "start");
     const selectedItem = menuItems.find((item) => item.dataset.preset === options.getPreset());
     (selectedItem ?? menuItems[0])?.focus();
   });
@@ -85,12 +85,12 @@ export function mountControls(options: ControlsOptions): { sync(): void } {
   a4Panel.addEventListener("toggle", (event) => {
     const isOpen = (event as ToggleEvent).newState === "open";
     a4Button.setAttribute("aria-expanded", String(isOpen));
-    if (isOpen) placeBelow(a4Panel, a4Button, "end");
+    if (isOpen) placeNextToButton(a4Panel, a4Button, "end");
   });
 
   addEventListener("resize", () => {
-    if (presetMenu.matches(":popover-open")) placeBelow(presetMenu, presetButton, "start");
-    if (a4Panel.matches(":popover-open")) placeBelow(a4Panel, a4Button, "end");
+    if (presetMenu.matches(":popover-open")) placeNextToButton(presetMenu, presetButton, "start");
+    if (a4Panel.matches(":popover-open")) placeNextToButton(a4Panel, a4Button, "end");
   });
 
   // ----------------------------------------------------------------- sync

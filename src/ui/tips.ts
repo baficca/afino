@@ -4,7 +4,7 @@
 // closes it on a tap outside or Escape. With a mouse, hovering opens it too,
 // and clicking then keeps it open.
 
-import { placeBelow } from "./popover-placement";
+import { placeNextToButton } from "./popover-placement";
 
 /** Time to move the mouse from the button into the explanation before it closes, in ms. */
 const HOVER_CLOSE_DELAY_MS = 150;
@@ -55,7 +55,7 @@ export function mountTips(triggers: Iterable<HTMLElement>, scrollSource: EventTa
     tip.addEventListener("toggle", (event) => {
       const isOpening = (event as ToggleEvent).newState === "open";
       button.toggleAttribute("data-open", isOpening);
-      if (isOpening) placeBelow(tip, button, "start");
+      if (isOpening) placeNextToButton(tip, button, "start");
       else openedByHover = false;
     });
   }
