@@ -29,7 +29,8 @@ export const pagePt = {
   chartInfoLabel: "Sobre este gráfico",
   /** Footer links (spec §12). */
   repositoryLink: "Código no GitHub",
-  portfolioLink: "thebarba.dev",
+  /** Followed by the portfolio link, "thebarba.dev". */
+  madeBy: "Feito por",
   periodChartTitle: "Onda",
   /** HTML */
   periodChartTip:

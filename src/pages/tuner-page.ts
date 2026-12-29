@@ -15,7 +15,7 @@ export interface TunerPageContent {
   explanation: Explanation;
 }
 
-/** Where the header (repository only) and the footer link to (spec §12). */
+/** Where the top row (repository only) and the footer link to (spec §12). */
 const REPOSITORY_URL = "https://github.com/baficca/afino";
 const PORTFOLIO_URL = "https://thebarba.dev";
 
@@ -189,7 +189,7 @@ ${links}
             </nav>`;
 }
 
-/** The source on GitHub, as an icon: the footer has the same link in words. */
+/** The source on GitHub, as an icon, in the top row and the footer. */
 function renderRepositoryIconLink(page: PageText): string {
   return `            <a class="top-icon" href="${REPOSITORY_URL}" target="_blank" rel="noopener" aria-label="${page.repositoryLink}">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="${GITHUB_MARK_PATH}" /></svg>
@@ -234,8 +234,8 @@ ${paragraphs}${termTips}
 
 function renderFooter(page: PageText): string {
   return `    <footer class="site-footer">
-      <a href="${REPOSITORY_URL}" target="_blank" rel="noopener">${page.repositoryLink}</a>
-      <a href="${PORTFOLIO_URL}" target="_blank">${page.portfolioLink}</a>
+      <p class="made-by">${page.madeBy} <a href="${PORTFOLIO_URL}" target="_blank">thebarba.dev<svg class="text-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></a></p>
+${renderRepositoryIconLink(page)}
     </footer>`;
 }
 
