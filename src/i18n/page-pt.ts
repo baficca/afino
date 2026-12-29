@@ -5,8 +5,8 @@ import type { Language } from "./language";
 
 export const pagePt = {
   htmlLang: "pt-BR",
-  title: "Afino · afinador",
-  description: "Um afinador que mostra como encontra a nota.",
+  title: "Afino · Afinador online, sem anúncios",
+  description: "Afinador online e sem anúncios, para qualquer instrumento. Mostra, ao vivo, como encontra a nota.",
   tunerLabel: "Afinador",
   presetMenuLabel: "Instrumento",
   a4PanelLabel: "Calibração do Lá (A4)",

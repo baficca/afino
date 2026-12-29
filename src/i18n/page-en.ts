@@ -4,8 +4,8 @@ import type { PageText } from "./page-pt";
 
 export const pageEn: PageText = {
   htmlLang: "en",
-  title: "Afino · tuner",
-  description: "A tuner that shows how it finds the note.",
+  title: "Afino · Online tuner, no ads",
+  description: "An ad-free online tuner for any instrument. Shows, live, how it finds the note.",
   tunerLabel: "Tuner",
   presetMenuLabel: "Instrument",
   a4PanelLabel: "A4 calibration",
