@@ -10,8 +10,8 @@ import { palette } from "../ui/colors";
 import { type FigureId, isFigureId } from "./figures";
 import type { Illustration, Scene } from "./illustration";
 
-/** Seconds the last frame stays before the animation plays again. */
-const REPLAY_PAUSE = 2;
+/** Seconds the last frame stays before the animation plays again: long enough to read its small labels. */
+const REPLAY_PAUSE = 5;
 /** An illustration starts once this fraction of it is on screen. */
 const VISIBLE_FRACTION = 0.35;
 const MILLISECONDS_PER_SECOND = 1000;
