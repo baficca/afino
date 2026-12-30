@@ -1,6 +1,6 @@
-// The contract between whatever produces pitch readings (a simulator in
-// phase 1, the AudioWorklet with YIN in phase 2) and the UI. The UI knows
-// nothing about audio: it only consumes frames.
+// The contract between the pitch source (the microphone and the AudioWorklet
+// with YIN) and the UI. The UI knows nothing about audio: it only consumes
+// frames.
 
 export interface PitchFrame {
   /** Detected fundamental in Hz, or null when there's no reliable pitch. */
