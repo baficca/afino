@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => ({
         scope: "/",
         name: "Afino",
         short_name: "Afino",
-        description:
-          "Afinador online e sem anúncios, para qualquer instrumento. Mostra, ao vivo, como encontra a nota. An ad-free online tuner for any instrument. Shows, live, how it finds the note.",
+        // In English for every language (docs/adr/006).
+        description: "An ad-free online tuner for any instrument. Shows, live, how it finds the note.",
         display: "standalone",
         background_color: DARK_BACKGROUND,
         theme_color: DARK_BACKGROUND,
