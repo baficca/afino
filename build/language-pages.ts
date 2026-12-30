@@ -17,9 +17,14 @@ function linkTag(attributes: Record<string, string>): HtmlTagDescriptor {
   return { tag: "link", attrs: attributes, injectTo: "head" };
 }
 
-/** "/pt/index.html" → "/pt/", "/index.html" → "/". */
-function pagePathOf(htmlPath: string): string {
-  return htmlPath.replace(/index\.html$/, "");
+/** The path of a request without its query: "/pt/?debug" → "/pt/". The base only makes the relative URL parseable. */
+function pathnameOf(requestUrl: string): string {
+  return new URL(requestUrl, "http://localhost").pathname;
+}
+
+/** "/pt/index.html" → "/pt/", "/index.html" → "/", "/pt/?debug" → "/pt/". */
+function pagePathOf(htmlUrl: string): string {
+  return pathnameOf(htmlUrl).replace(/index\.html$/, "");
 }
 
 export function languagePages(): Plugin {
@@ -67,7 +72,7 @@ export function languagePages(): Plugin {
       devServer = server;
       server.middlewares.use(async (request, response, next) => {
         // "/pt", "/pt/", and "/pt/index.html" (with any query) all mean the Portuguese page.
-        const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+        const pathname = pathnameOf(request.url ?? "/");
         // The language may have a hyphen, as in "/pt-br/".
         const match = /^\/([a-zA-Z-]+)(\/(index\.html)?)?$/.exec(pathname);
         if (!request.url || !match) return next();
