@@ -33,3 +33,4 @@ An architecture decision record (ADR) is a short note on one decision: what was 
 | [017](adr/017-update-on-next-launch.md) | [A new version takes over on the next launch](adr/017-update-on-next-launch.md) | 2026-12-22 | PWA | Accepted |
 | [018](adr/018-entrances-with-web-animations.md) | [Entrances with the Web Animations API, no GSAP](adr/018-entrances-with-web-animations.md) | 2026-12-22 | UI | Accepted |
 | [019](adr/019-no-synthetic-generator.md) | [No synthetic signal generator](adr/019-no-synthetic-generator.md) | 2026-12-29 | UI | Accepted |
+| [020](adr/020-chladni-sand-background.md) | [Chladni sand and a crown of bars behind the tuner](adr/020-chladni-sand-background.md) | 2026-12-30 | UI | Accepted |

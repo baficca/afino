@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Area:** UI
+- **Amended by:** [ADR 020](020-chladni-sand-background.md)
 
 ## Context
 
