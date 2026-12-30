@@ -3,8 +3,9 @@
 
 import { noteFromMidiNumber, solfegeName } from "../dsp/notes";
 import type { UiText } from "../i18n/pt";
-import { DISPLAY, type DisplayState } from "../tuner/display";
+import type { DisplayState } from "../tuner/display";
 import type { Preset } from "../tuner/presets";
+import { loudnessOfLevel } from "./loudness";
 import { isIos } from "./platform";
 import { STRING_PLACEHOLDER_HTML, stringContentHtml } from "./string-list";
 
@@ -20,13 +21,7 @@ const DEGREES_PER_CENT = HALF_RING_DEGREES / CENTS_AT_HALF_RING;
 /** Below this, the arc is too small to draw. */
 const MIN_ARC_DEGREES = 0.5;
 
-/**
- * Halo thickness and opacity grow with the level, on a decibel scale (closer
- * to how loudness is heard): from nothing at the volume gate to full at this
- * RMS, a bit above a low string played hard into a phone. The high E, around
- * 0.017, lands near the middle.
- */
-const HALO_FULL_LEVEL = 0.1;
+/** Halo thickness and opacity grow with the loudness. */
 const HALO_MIN_WIDTH = 1;
 const HALO_EXTRA_WIDTH = 11;
 const HALO_MIN_OPACITY = 0.06;
@@ -161,7 +156,7 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
 
   /** The halo is the volume indicator. */
   function renderHalo(display: DisplayState) {
-    const loudness = loudnessBetween(display.level, DISPLAY.volumeGate, HALO_FULL_LEVEL);
+    const loudness = loudnessOfLevel(display.level);
     const opacity = display.isAudible ? HALO_MIN_OPACITY + loudness * HALO_EXTRA_OPACITY : HALO_MIN_OPACITY;
     halo.style.strokeWidth = String(HALO_MIN_WIDTH + loudness * HALO_EXTRA_WIDTH);
     halo.style.opacity = String(opacity);
@@ -205,20 +200,6 @@ function formatSigned(value: number, format: Intl.NumberFormat): string {
   if (roundedToOneDecimal === 0) return format.format(0);
   const sign = roundedToOneDecimal > 0 ? "+" : "−";
   return `${sign}${format.format(Math.abs(roundedToOneDecimal))}`;
-}
-
-/** Decibels relative to full scale: 0 dB is an RMS of 1, and every −20 dB is ten times quieter. */
-function levelToDecibels(level: number): number {
-  const DECIBELS_PER_DECADE = 20;
-  return DECIBELS_PER_DECADE * Math.log10(level);
-}
-
-/** Where `level` sits between `quietLevel` (0) and `loudLevel` (1), measured in decibels and clamped. */
-function loudnessBetween(level: number, quietLevel: number, loudLevel: number): number {
-  if (level <= quietLevel) return 0;
-  const decibelsAboveQuiet = levelToDecibels(level) - levelToDecibels(quietLevel);
-  const decibelRange = levelToDecibels(loudLevel) - levelToDecibels(quietLevel);
-  return Math.min(1, decibelsAboveQuiet / decibelRange);
 }
 
 function degreesToRadians(degrees: number): number {
