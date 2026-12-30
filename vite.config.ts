@@ -3,13 +3,13 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 import { languagePages } from "./build/language-pages.ts";
 
-/** The manifest's colors, which can't follow the system theme: the dark palette, matching the icon (spec §9). */
+/** The manifest's colors, which can't follow the system theme: the dark palette, matching the icon. */
 const DARK_BACKGROUND = "rgb(21 21 21)";
 
 export default defineConfig(({ mode }) => ({
   plugins: [
     languagePages(),
-    // The PWA (spec §8): one manifest and one service worker at the root, for the cover and both languages.
+    // The PWA: one manifest and one service worker at the root, for the cover and both languages (docs/adr/006).
     VitePWA({
       // Registered by src/pwa/service-worker.ts, only in the build.
       injectRegister: false,

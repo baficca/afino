@@ -7,7 +7,7 @@ import { type PresetId, presetById } from "./presets";
 const A2_FREQUENCY = frequencyOfMidiNumber(parseNoteName("A2"), 440);
 const D3_FREQUENCY = frequencyOfMidiNumber(parseNoteName("D3"), 440);
 const A_STRING_INDEX = 1;
-/** Readings arrive about every 20 ms (spec §11). */
+/** Readings arrive about every 20 ms. */
 const MS_BETWEEN_READINGS = 20;
 
 const detune = (frequency: number, cents: number) => frequency * 2 ** (cents / CENTS_PER_OCTAVE);

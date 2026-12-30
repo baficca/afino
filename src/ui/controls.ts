@@ -1,4 +1,4 @@
-// Preset and A4 row (spec §3). Both open native popovers (light dismiss and
+// Preset and A4 row. Both open native popovers (light dismiss and
 // Escape for free); JS only positions them and handles the menu keys.
 
 import { noteFromMidiNumber } from "../dsp/notes";

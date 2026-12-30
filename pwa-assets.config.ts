@@ -1,4 +1,4 @@
-// The app icons (spec §8), generated at build time from one SVG by
+// The app icons, generated at build time from one SVG by
 // vite-plugin-pwa: PNGs for the manifest (including a maskable one) and
 // apple-touch-icon. Replacing public/favicon.svg replaces them all, except
 // public/favicon.ico, converted by hand with ImageMagick after a build (from

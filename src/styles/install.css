@@ -1,4 +1,4 @@
-/* Installing the app (spec §8), under "See the algorithm": a subtle button
+/* Installing the app, under "See the algorithm": a subtle button
    where the browser offers it, or the two home screen steps. */
 .algorithm-launcher {
   row-gap: 0.9rem;

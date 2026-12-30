@@ -1,4 +1,4 @@
-// The language switch in the top row (spec §7): a native popover with a link
+// The language switch in the top row: a native popover with a link
 // to the page in each language. Following one also updates the choice the
 // cover remembers.
 

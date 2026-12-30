@@ -1,4 +1,4 @@
-// Plays the explanation's illustrations (spec §6): each one animates when it
+// Plays the explanation's illustrations: each one animates when it
 // scrolls into view and replays after a pause on its last frame, while a small
 // ring under it fills to show when. Off screen, nothing is drawn. With
 // prefers-reduced-motion, only the final frame shows.

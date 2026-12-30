@@ -1,4 +1,4 @@
-// The hero's entrance (spec §7), played once when the tuner page loads.
+// The hero's entrance, played once when the tuner page loads.
 //
 // The tuner's inline <head> script decides which one before the first frame
 // and hides the pieces until then (tuner.css):

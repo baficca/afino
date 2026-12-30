@@ -27,7 +27,7 @@ export const pagePt = {
   fftTab: "Comparar com FFT",
   close: "Fechar",
   chartInfoLabel: "Sobre este gráfico",
-  /** Footer links (spec §12). */
+  /** Footer links. */
   repositoryLink: "Código no GitHub",
   /** Followed by the portfolio link, "thebarba.dev". */
   madeBy: "Feito por",

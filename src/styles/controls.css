@@ -1,4 +1,4 @@
-/* Preset and A4 row (spec §3), right above the strings the preset chooses */
+/* Preset and A4 row, right above the strings the preset chooses */
 .controls {
   display: flex;
   align-items: center;

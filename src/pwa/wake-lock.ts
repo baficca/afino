@@ -1,4 +1,4 @@
-// Keeps the screen on while the tuner listens (spec §4): a guitarist's hands
+// Keeps the screen on while the tuner listens: a guitarist's hands
 // are on the strings, not on the phone. Released when the audio stops; the
 // browser also releases it when the tab is hidden, which stops the tuner too.
 

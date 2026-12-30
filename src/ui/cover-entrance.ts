@@ -1,4 +1,4 @@
-// The language cover's entrance (spec §7), played once when it loads: the
+// The language cover's entrance, played once when it loads: the
 // cover tunes a string. As the logo comes in, the ring is traced around from
 // the top; a string at rest appears across it, and when the ring closes the
 // string is plucked (the wave itself, in src/cover.ts). Around that moment the

@@ -1,7 +1,7 @@
 // Detects when a new sound starts (a pluck), so the display can skip the
-// unstable attack (spec §2). It watches the level of the newest samples
-// between readings: a sudden jump means a string was just played, even if
-// the previous note was still ringing.
+// unstable attack (see docs/pitch-detection.md). It watches
+// the level of the newest samples between readings: a sudden jump means a
+// string was just played, even if the previous note was still ringing.
 
 export interface OnsetSettings {
   /** How many times louder than the previous reading the level must get. */

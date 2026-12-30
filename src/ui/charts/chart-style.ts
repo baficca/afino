@@ -1,7 +1,7 @@
 // Shared look of the drawer's charts: label font, spacing, and helpers for
 // text that has to stay inside the canvas.
 
-/** Technical labels use Commit Mono, like Hz and cents elsewhere (spec §9). */
+/** Technical labels use Commit Mono, like Hz and cents elsewhere. */
 export const CHART_FONT = "11px 'Commit Mono', ui-monospace, monospace";
 /** Height of one row of labels, in CSS pixels. */
 export const LABEL_ROW_HEIGHT = 14;

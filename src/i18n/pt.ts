@@ -23,7 +23,7 @@ export const pt = {
   privacy: "O áudio é processado no seu dispositivo e nunca sai dele.",
   iosPermissionNote: "O iPhone e o iPad podem pedir o microfone sempre que o app abrir.",
   deniedHelp: "Permita o microfone nas configurações do site (ícone ao lado do endereço) e tente de novo.",
-  /** Installing the app (spec §8): a button where the browser offers it, two steps where it doesn't. */
+  /** Installing the app: a button where the browser offers it, two steps where it doesn't. */
   install: {
     button: "Instalar o app",
     hintTitle: "Instale o app:",
@@ -38,7 +38,7 @@ export const pt = {
   spokenNote: (_letter: string, solfege: string, octave: number) => `${solfege} ${octave}`,
   stringLabel: (stringNumber: number) => `corda ${stringNumber}`,
   stringTuned: "afinada",
-  /** Labels on the "See the algorithm" charts, with the same vocabulary as the explanation (spec §6). */
+  /** Labels on the "See the algorithm" charts, with the same vocabulary as the explanation. */
   charts: {
     notListening: "Comece a afinar para ver ao vivo",
     onePeriod: (milliseconds: string) => `1 período · ${milliseconds} ms`,
@@ -54,7 +54,7 @@ export const pt = {
     yinFrequency: (frequency: string) => `YIN · ${frequency} Hz`,
     noNote: "sem nota",
   },
-  /** Labels on the explanation's illustrations (spec §6), with the same vocabulary as the copy. */
+  /** Labels on the explanation's illustrations, with the same vocabulary as the copy. */
   illustrations: {
     time: "tempo →",
     oneCycle: "1 ciclo",

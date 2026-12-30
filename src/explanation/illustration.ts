@@ -55,7 +55,7 @@ export function stepProgress(elapsedSeconds: number, start: number, duration: nu
 
 /**
  * A guitar-like wave, one cycle per full turn of `phase`: the fundamental
- * plus a stronger 2nd harmonic and a weaker 3rd (spec §6, block 03).
+ * plus a stronger 2nd harmonic and a weaker 3rd.
  */
 export const GUITAR_HARMONIC_STRENGTHS = [0.55, 0.8, 0.3] as const;
 const GUITAR_HARMONIC_PHASES = [0, 0.6, 1.1] as const;

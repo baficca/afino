@@ -1,5 +1,5 @@
 // How long the tuner has been listening, added up across sessions. The
-// "Add to Home Screen" hint waits for about a minute of it (spec §8), so it
+// "Add to Home Screen" hint waits for about a minute of it, so it
 // only shows to someone who actually uses the tuner.
 
 /** Where the running total, in milliseconds, is kept between visits. */

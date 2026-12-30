@@ -1,4 +1,4 @@
-// The language chosen on the cover or with the switch in the top row (spec §7). The cover's
+// The language chosen on the cover or with the switch in the top row. The cover's
 // inline <head> script reads the same key to skip itself on later visits.
 
 import { isLanguage, type Language } from "./language";

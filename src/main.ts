@@ -159,7 +159,7 @@ function renderLoop(now: number) {
   const samples = latestFrame?.samples ?? null;
   const sampleRate = latestFrame?.sampleRate ?? 0;
   drawWave(waveCanvas, samples, sampleRate);
-  // With the drawer closed, only the background and the teaser are drawn (spec §5).
+  // With the drawer closed, only the background and the teaser are drawn.
   if (algorithmDrawer.isOpen()) renderAlgorithm(latestFrame, algorithmDrawer.activeTab());
   else drawTeaser(teaserCanvas, samples, sampleRate);
   animationFrameId = requestAnimationFrame(renderLoop);

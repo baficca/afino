@@ -1,4 +1,4 @@
-// The "See the algorithm" drawer (spec §5): closed on every load, a side
+// The "See the algorithm" drawer: closed on every load, a side
 // sheet on desktop and a bottom sheet on mobile, with the YIN and "Compare
 // with FFT" tabs. It doesn't block the tuner, which keeps running beside it.
 

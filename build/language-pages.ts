@@ -1,9 +1,10 @@
 // Serves and builds one tuner page per language (/pt/ and /en/) without
 // generated files on disk: in dev, a middleware renders them on request; in
 // the build, they're virtual HTML entries that Vite bundles like any
-// index.html. It also adds the canonical and hreflang links (spec §7) to every
+// index.html. It also adds the canonical and hreflang links to every
 // page, the cover included, with absolute URLs from SITE_URL, which is set in
-// the environment at build time (e.g. SITE_URL=https://example.com).
+// the environment at build time (e.g. SITE_URL=https://example.com). See
+// docs/architecture.md.
 
 import { resolve } from "node:path";
 import { type HtmlTagDescriptor, loadEnv, type Plugin, type ViteDevServer } from "vite";

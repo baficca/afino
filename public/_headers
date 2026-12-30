@@ -1,4 +1,4 @@
-# Cache headers for the static host (spec §12).
+# Cache headers for the static host.
 
 # The service worker is checked on every visit, so a new version is found right away.
 /sw.js

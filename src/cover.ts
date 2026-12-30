@@ -1,4 +1,4 @@
-// The language cover at / (spec §7): a wave breathes inside the ring. Picking
+// The language cover at /: a wave breathes inside the ring. Picking
 // a language saves it, flattens the wave, fades the text, and then navigates;
 // the ring and the logo travel on to the tuner in the view transition.
 

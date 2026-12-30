@@ -1,6 +1,6 @@
-// Display logic (spec §2): turns raw pitch frames into what the tuner shows.
-// Pure and driven by the frames' own timestamps, so it can be tested without
-// a browser.
+// Display logic: turns raw pitch frames into what the tuner shows. Pure and
+// driven by the frames' own timestamps, so it can be tested without a browser.
+// See docs/pitch-detection.md.
 
 import { type Note, nearestNote, nearestString, type Reading } from "../dsp/notes";
 import type { PitchFrame } from "../pitch/types";

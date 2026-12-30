@@ -1,6 +1,6 @@
 import { DEFAULT_PRESET, isPresetId, type PresetId } from "./presets";
 
-/** Range for calibrating A4, in Hz (spec §1). */
+/** Range for calibrating A4, in Hz. */
 export const A4_MIN_FREQUENCY = 415;
 export const A4_MAX_FREQUENCY = 466;
 export const A4_STANDARD_FREQUENCY = 440;

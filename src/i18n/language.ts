@@ -1,4 +1,4 @@
-// The site's languages (spec §7). Each one has its own page: /pt/ and /en/.
+// The site's languages. Each one has its own page: /pt/ and /en/.
 
 export const LANGUAGES = ["pt", "en"] as const;
 export type Language = (typeof LANGUAGES)[number];

@@ -1,4 +1,4 @@
-// The tuner page's HTML, rendered once per language at build time (spec §7).
+// The tuner page's HTML, rendered once per language at build time.
 // The runtime script fills in what changes (readout, strings, menu); this is
 // the static structure and copy.
 
@@ -15,7 +15,7 @@ export interface TunerPageContent {
   explanation: Explanation;
 }
 
-/** Where the top row (repository only) and the footer link to (spec §12). */
+/** Where the top row (repository only) and the footer link to. */
 const REPOSITORY_URL = "https://github.com/baficca/afino";
 const PORTFOLIO_URL = "https://thebarba.dev";
 
@@ -42,7 +42,7 @@ export function renderTunerPage({ page, ui, explanation }: TunerPageContent): st
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="rgb(244 241 234)" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="rgb(21 21 21)" />
-    <!-- Installed from the iOS share sheet: full screen, with its own name under the icon (spec §8). -->
+    <!-- Installed from the iOS share sheet: full screen, with its own name under the icon. -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Afino" />

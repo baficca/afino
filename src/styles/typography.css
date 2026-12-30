@@ -1,4 +1,4 @@
-/* Portfolio typography (spec §9): Geist for text and UI, Commit Mono for Hz, cents, and technical labels. */
+/* Portfolio typography: Geist for text and UI, Commit Mono for Hz, cents, and technical labels. */
 @font-face {
   font-family: Geist;
   src: url("../assets/fonts/Geist-Regular.woff2") format("woff2");

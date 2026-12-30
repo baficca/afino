@@ -1,5 +1,6 @@
-// Analysis settings for the real pitch source (spec §11). Shared by the
+// Analysis settings for the real pitch source. Shared by the
 // AudioWorklet and the tests, so the tests check the values that ship.
+// docs/pitch-detection.md lists each value with its reason.
 
 export const ENGINE = {
   /** Samples in each analysis window: about 85 ms at 48 kHz. */

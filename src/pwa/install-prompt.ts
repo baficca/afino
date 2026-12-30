@@ -1,4 +1,4 @@
-// Offers to install the app (spec §8), at the bottom of the hero:
+// Offers to install the app, at the bottom of the hero:
 // - where the browser can install from the page (Chrome, Edge), a subtle
 //   button, shown whenever the browser makes the offer;
 // - on phones without that (iOS, Firefox), the two steps to add it to the

@@ -1,4 +1,4 @@
-/* Cover → tuner (spec §7): a cross-document view transition. The ring and the
+/* Cover → tuner: a cross-document view transition. The ring and the
    logo travel to the tuner (view-transition-name ring and brand); the rest
    cross-fades. Without support, or with reduced motion, pages just change. */
 @media (prefers-reduced-motion: no-preference) {
