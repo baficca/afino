@@ -97,6 +97,12 @@
     pointer-events: auto;
     opacity: 1;
     translate: 0 0;
+    /* `visibility` isn't transitioned on the way in: the menu has to be visible
+       at once, so focus can move into it as it opens. */
+    transition:
+      opacity 160ms var(--ease-out),
+      translate 160ms var(--ease-out),
+      overlay 160ms allow-discrete;
   }
 }
 
