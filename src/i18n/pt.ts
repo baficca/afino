@@ -27,8 +27,8 @@ export const pt = {
   install: {
     button: "Instalar o app",
     hintTitle: "Instale o app:",
-    /** On iPhone and iPad, from the share sheet. */
-    iosSteps: ["toque em Compartilhar", "Adicionar à Tela de Início"],
+    /** On iPhone and iPad, from the share sheet. Names Safari because other browsers may not offer it. */
+    iosSteps: ["no Safari, toque em Compartilhar", "Adicionar à Tela de Início"],
     /** On other phones whose browser can't offer it from the page. */
     browserMenuSteps: ["abra o menu do navegador", "Adicionar à tela inicial"],
     dismiss: "Dispensar",

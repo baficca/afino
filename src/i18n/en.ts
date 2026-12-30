@@ -25,7 +25,7 @@ export const en: UiText = {
   install: {
     button: "Install the app",
     hintTitle: "Install the app:",
-    iosSteps: ["tap Share", "Add to Home Screen"],
+    iosSteps: ["in Safari, tap Share", "Add to Home Screen"],
     browserMenuSteps: ["open the browser menu", "Add to Home screen"],
     dismiss: "Dismiss",
   },
