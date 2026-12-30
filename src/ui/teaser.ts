@@ -3,7 +3,6 @@
 
 import { fitCanvas } from "./canvas";
 import { palette } from "./colors";
-import { findRisingZeroCrossing } from "./wave";
 
 /** Milliseconds of signal shown in the button. */
 const VISIBLE_DURATION_MS = 15;
@@ -57,4 +56,14 @@ export function drawTeaser(canvas: HTMLCanvasElement, samples: Float32Array | nu
     else context.lineTo(x, y);
   }
   context.stroke();
+}
+
+/** Index of the first sample where the wave goes from negative to non-negative, or 0. */
+function findRisingZeroCrossing(samples: Float32Array, searchLimit: number): number {
+  for (let index = 1; index < searchLimit; index++) {
+    const previous = samples[index - 1] as number;
+    const current = samples[index] as number;
+    if (previous < 0 && current >= 0) return index;
+  }
+  return 0;
 }

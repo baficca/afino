@@ -14,11 +14,12 @@ import { createAlgorithmView } from "./ui/algorithm-view";
 import { mountControls } from "./ui/controls";
 import { createDebugOverlay, isDebugEnabled } from "./ui/debug-overlay";
 import { playEntrance } from "./ui/entrance";
+import { createHeroBackground } from "./ui/hero-background";
 import { mountLanguageMenu } from "./ui/language-menu";
+import { mountSandButton } from "./ui/sand-button";
 import { drawTeaser } from "./ui/teaser";
 import { mountTips } from "./ui/tips";
 import { createTunerView, type TunerState } from "./ui/tuner-view";
-import { drawWave } from "./ui/wave";
 
 const text = uiTextForDocument();
 const settings = loadSettings();
@@ -26,7 +27,7 @@ const currentPreset = () => presetById(settings.preset);
 
 const hero = document.querySelector<HTMLElement>(".hero") as HTMLElement;
 const announcer = document.querySelector<HTMLElement>("[data-announcer]") as HTMLElement;
-const waveCanvas = hero.querySelector<HTMLCanvasElement>(".hero-wave") as HTMLCanvasElement;
+const backgroundCanvas = hero.querySelector<HTMLCanvasElement>(".hero-background") as HTMLCanvasElement;
 const teaserCanvas = hero.querySelector<HTMLCanvasElement>(".teaser") as HTMLCanvasElement;
 
 const pitchSource = createMicrophoneSource();
@@ -57,6 +58,16 @@ const controls = mountControls({
 });
 mountLanguageMenu(hero);
 view.setPreset(currentPreset());
+const heroBackground = createHeroBackground(hero, backgroundCanvas);
+mountSandButton({
+  button: hero.querySelector<HTMLButtonElement>(".sand-button") as HTMLButtonElement,
+  isSandOn: settings.isSandOn,
+  onChange(isSandOn) {
+    settings.isSandOn = isSandOn;
+    saveSettings(settings);
+  },
+  onShownChange: heroBackground.setSandShown,
+});
 // The strings are in, so the entrance can play them in too.
 window.heroEntrance?.then((entrance) => playEntrance(hero, entrance));
 
@@ -119,7 +130,7 @@ function setState(nextState: TunerState) {
   animationFrameId = 0;
   latestFrame = null;
   latestDisplay = null;
-  drawWave(waveCanvas, null, 0);
+  heroBackground.stop();
   drawTeaser(teaserCanvas, null, 0);
   renderIdleAlgorithm();
 }
@@ -132,6 +143,7 @@ async function start() {
     await pitchSource.start((frame) => {
       latestFrame = frame;
       latestDisplay = displayModel.update(frame);
+      heroBackground.update(frame, latestDisplay);
       debugOverlay?.update(frame, settings.a4Frequency, pitchSource.inputProcessing());
     });
     // Stopped (tab hidden) while the microphone was still starting.
@@ -158,8 +170,7 @@ function renderLoop(now: number) {
   if (latestDisplay) view.render(latestDisplay, now);
   const samples = latestFrame?.samples ?? null;
   const sampleRate = latestFrame?.sampleRate ?? 0;
-  drawWave(waveCanvas, samples, sampleRate);
-  // With the drawer closed, only the background and the teaser are drawn.
+  // With the drawer closed, only the teaser is drawn here; the background runs its own loop.
   if (algorithmDrawer.isOpen()) renderAlgorithm(latestFrame, algorithmDrawer.activeTab());
   else drawTeaser(teaserCanvas, samples, sampleRate);
   animationFrameId = requestAnimationFrame(renderLoop);

@@ -19,6 +19,7 @@ export const pageEn: PageText = {
   languageMenuLabel: "Language",
   stringsLabel: "Strings",
   seeAlgorithm: "See the algorithm",
+  sandButtonLabel: "Sand in the background",
   drawerLabel: "The algorithm",
   drawerTabsLabel: "Algorithm",
   yinTab: "YIN",

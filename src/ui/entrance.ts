@@ -48,6 +48,8 @@ const ENTERING_CLASSES = ["entering", "entering-from-cover"];
 // ------------------------------------------------------------- keyframes
 const DESCEND_FROM_BLUR: Keyframe[] = [{ offset: 0, opacity: 0, translate: "0 -10px", filter: "blur(6px)" }];
 const PLUCK_IN: Keyframe[] = [{ offset: 0, opacity: 0, translate: "0 8px", filter: "blur(4px)" }];
+/** The crown and the sand have no edge to move by, so they only fade in. */
+const FADE_IN: Keyframe[] = [{ offset: 0, opacity: 0 }];
 const DOT_POP: Keyframe[] = [{ offset: 0, scale: 0 }];
 
 /** Fraction of the sweep at which the arc closes; it glows until it fades. */
@@ -83,6 +85,8 @@ const PIECE_DURATION_MS = 520;
 
 /** On a direct load, everything rises in this order, this far apart. */
 const DIRECT_ENTRANCE: MotionStep[] = [
+  // Under everything, it takes the whole entrance to come in.
+  { selector: ".hero-background", keyframes: FADE_IN, startMs: 120, durationMs: 900, easing: "--ease-out" },
   { selector: ".brand", keyframes: RISE_FROM_BLUR, startMs: 0, durationMs: PIECE_DURATION_MS, easing: "--ease-out" },
   // The ring is the largest piece, so it takes a little longer.
   { selector: ".ring", keyframes: RISE_FROM_BLUR, startMs: 80, durationMs: 700, easing: "--ease-out" },
@@ -135,6 +139,8 @@ function coverEntrance(glowColor: string): MotionStep[] {
       durationMs: SWEEP_DURATION_MS,
       easing: "linear",
     },
+    // The crown sits around the ring, so it waits for it to land.
+    { selector: ".hero-background", keyframes: FADE_IN, startMs: 800, durationMs: 1000, easing: "--ease-out" },
     // Unlike the others, it's only seen while it plays.
     {
       selector: ".ring .ripple",

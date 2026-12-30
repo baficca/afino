@@ -1,11 +1,11 @@
-// Writes the display state to the hero imperatively: ring, readout, halo,
-// strings, supporting text, and the screen reader announcement.
+// Writes the display state to the hero imperatively: ring, readout, strings,
+// supporting text, and the screen reader announcement. The background, with the
+// volume indicator, is drawn in hero-background.ts.
 
 import { noteFromMidiNumber, solfegeName } from "../dsp/notes";
 import type { UiText } from "../i18n/pt";
 import type { DisplayState } from "../tuner/display";
 import type { Preset } from "../tuner/presets";
-import { loudnessOfLevel } from "./loudness";
 import { isIos } from "./platform";
 import { STRING_PLACEHOLDER_HTML, stringContentHtml } from "./string-list";
 
@@ -21,12 +21,6 @@ const DEGREES_PER_CENT = HALF_RING_DEGREES / CENTS_AT_HALF_RING;
 /** Below this, the arc is too small to draw. */
 const MIN_ARC_DEGREES = 0.5;
 
-/** Halo thickness and opacity grow with the loudness. */
-const HALO_MIN_WIDTH = 1;
-const HALO_EXTRA_WIDTH = 11;
-const HALO_MIN_OPACITY = 0.06;
-const HALO_EXTRA_OPACITY = 0.2;
-
 /** While a note is held, the readout fades from 1 down to this opacity. */
 const HOLD_MIN_OPACITY = 0.25;
 /** How long a note must stay before it's announced to screen readers, in ms. */
@@ -39,7 +33,6 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
   const find = <T extends Element = HTMLElement>(selector: string) => hero.querySelector<T>(selector) as T;
   const ring = find(".ring");
   const deviationArc = find<SVGPathElement>(".deviation");
-  const halo = find<SVGCircleElement>(".halo");
   const readout = find(".readout");
   const noteElement = find(".note");
   const letterElement = find(".note-letter");
@@ -118,14 +111,11 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     frequencyElement.textContent = "";
     centsElement.textContent = "";
     readout.style.opacity = "";
-    halo.style.strokeWidth = "";
-    halo.style.opacity = "";
     for (const item of stringItems) item.classList.remove("active");
     currentNoteName = "";
   }
 
   function render(display: DisplayState, now: number) {
-    renderHalo(display);
     renderStrings(display);
 
     if (!display.note) {
@@ -152,14 +142,6 @@ export function createTunerView(hero: HTMLElement, announcer: HTMLElement, text:
     centsElement.textContent = `${formatSigned(display.cents, centsFormat)} ¢`;
 
     announce(display, now);
-  }
-
-  /** The halo is the volume indicator. */
-  function renderHalo(display: DisplayState) {
-    const loudness = loudnessOfLevel(display.level);
-    const opacity = display.isAudible ? HALO_MIN_OPACITY + loudness * HALO_EXTRA_OPACITY : HALO_MIN_OPACITY;
-    halo.style.strokeWidth = String(HALO_MIN_WIDTH + loudness * HALO_EXTRA_WIDTH);
-    halo.style.opacity = String(opacity);
   }
 
   function renderStrings(display: DisplayState) {

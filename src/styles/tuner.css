@@ -9,7 +9,8 @@
   overflow: hidden;
 }
 
-.hero-wave {
+/* The crown of bars and the sand (src/ui/hero-background.ts) */
+.hero-background {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -83,6 +84,63 @@
   }
 }
 
+/* Turns the sand on and off, beside "See the algorithm" and in the same style */
+.sand-button {
+  display: grid;
+  place-items: center;
+  /* The height of the button beside it, which it stretches to, so it's round. */
+  width: 2.5rem;
+  padding: 0;
+  background: var(--pill);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    border-color 200ms,
+    color 200ms;
+
+  &:hover {
+    border-color: var(--muted);
+    color: var(--foreground);
+  }
+
+  & svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  & .sand-grains {
+    stroke-width: 3.5;
+  }
+
+  & .sand-off-mark {
+    stroke-width: 2;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+
+  &[aria-pressed="false"] {
+    & .sand-grains {
+      opacity: 0.4;
+    }
+
+    & .sand-off-mark {
+      opacity: 1;
+    }
+  }
+}
+
+/* With reduced motion the sand is never shown, so there's nothing to turn off. */
+@media (prefers-reduced-motion: reduce) {
+  .sand-button {
+    display: none;
+  }
+}
+
 /* --------------------------------------------------------------- center */
 .center {
   position: relative;
@@ -113,17 +171,6 @@
     stroke: var(--border);
     stroke-width: 2;
     transition: stroke-dasharray 300ms;
-  }
-
-  /* The volume indicator */
-  & .halo {
-    fill: none;
-    stroke: var(--primary);
-    stroke-width: 1;
-    opacity: 0.08;
-    transition:
-      stroke-width 80ms linear,
-      opacity 80ms linear;
   }
 
   /* Spreads out of the ring once, in the entrance from the cover (src/ui/entrance.ts). */
@@ -379,32 +426,15 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero:is([data-state="idle"], [data-state="starting"]) .ring .halo {
-    animation: breathe 3.2s ease-in-out infinite;
-  }
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    stroke-width: 1;
-    opacity: 0.08;
-  }
-
-  50% {
-    stroke-width: 8;
-    opacity: 0.18;
-  }
-}
-
 /* ---------------------------------------------------------- entrance */
 /* The entrance (src/ui/entrance.ts) plays the hero's pieces in. Until it
    starts, the inline <head> script's class keeps them hidden; arriving from
    the cover, the ring and the logo stay visible for the view transition to
    carry them in. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.entering, .entering-from-cover) .hero :is(.controls, .top-links, .strings, .hint, .algorithm-launcher),
+  :is(.entering, .entering-from-cover)
+    .hero
+    :is(.hero-background, .controls, .top-links, .strings, .hint, .algorithm-launcher),
   .entering .hero :is(.brand, .ring),
   .entering-from-cover .hero .overlay-idle .start-button {
     opacity: 0;

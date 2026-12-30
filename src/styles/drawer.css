@@ -6,6 +6,13 @@
   justify-items: center;
 }
 
+/* "See the algorithm" and the sand's button, centered together */
+.launcher-buttons {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 0.5rem;
+}
+
 .algorithm-button {
   display: inline-flex;
   align-items: center;

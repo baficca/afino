@@ -30,6 +30,9 @@ const TRANSLATE_ICON_PATH =
 /** The arrow of the buttons that open a menu or a panel. */
 const SELECT_CHEVRON_HTML = `<svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>`;
 
+/** Grains of sand in a 3 × 3 grid, crossed out while the sand is off (tuner.css). */
+const SAND_ICON_HTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sand-grains" d="M5 5h0M12 5h0M19 5h0M5 12h0M12 12h0M19 12h0M5 19h0M12 19h0M19 19h0" /><path class="sand-off-mark" d="M3 21 21 3" /></svg>`;
+
 /** Blocks are numbered 01, 02… */
 const BLOCK_NUMBER_DIGITS = 2;
 
@@ -93,7 +96,7 @@ ${renderFooter(page)}
 
 function renderHero(page: PageText, ui: UiText): string {
   return `      <section class="hero" data-state="idle" aria-label="${page.tunerLabel}">
-        <canvas class="hero-wave" aria-hidden="true"></canvas>
+        <canvas class="hero-background" aria-hidden="true"></canvas>
 
         <header class="top">
           <div class="brand">
@@ -113,7 +116,6 @@ ${renderRepositoryIconLink(page)}
         <div class="center">
           <div class="ring">
             <svg viewBox="0 0 300 300" aria-hidden="true">
-              <circle class="halo" cx="150" cy="150" r="142" />
               <circle class="ripple" cx="150" cy="150" r="142" />
               <circle class="track" cx="150" cy="150" r="128" />
               <circle class="closed" cx="150" cy="150" r="128" pathLength="100" />
@@ -164,10 +166,13 @@ ${renderRepositoryIconLink(page)}
         </div>
 
         <div class="algorithm-launcher">
-          <button class="algorithm-button" type="button" aria-controls="algorithm-drawer" aria-expanded="false">
-            <canvas class="teaser" aria-hidden="true"></canvas>
-            ${page.seeAlgorithm}
-          </button>
+          <div class="launcher-buttons">
+            <button class="algorithm-button" type="button" aria-controls="algorithm-drawer" aria-expanded="false">
+              <canvas class="teaser" aria-hidden="true"></canvas>
+              ${page.seeAlgorithm}
+            </button>
+            <button class="sand-button" type="button" aria-pressed="true" aria-label="${page.sandButtonLabel}" title="${page.sandButtonLabel}">${SAND_ICON_HTML}</button>
+          </div>
           <button class="install-button" type="button" hidden>${ui.install.button}</button>
           <p class="install-hint" hidden></p>
         </div>

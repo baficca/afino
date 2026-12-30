@@ -41,6 +41,20 @@ export function palette(): Palette {
 
 /** The same color with an opacity, from a computed `rgb(r, g, b)` value. */
 export function withAlpha(color: string, alpha: number): string {
-  const channels = color.match(/[\d.]+/g)?.slice(0, 3) ?? [];
-  return `rgb(${channels.join(" ")} / ${alpha})`;
+  return `rgb(${channelsOf(color).join(" ")} / ${alpha})`;
+}
+
+/** The color `amount` of the way from one to another, both computed `rgb(r, g, b)` values. */
+export function mixColors(from: string, to: string, amount: number): string {
+  const toChannels = channelsOf(to);
+  const mixed = channelsOf(from).map((channel, index) => {
+    const toChannel = toChannels[index] ?? channel;
+    return Math.round(channel + (toChannel - channel) * amount);
+  });
+  return `rgb(${mixed.join(", ")})`;
+}
+
+/** Red, green, and blue. */
+function channelsOf(color: string): number[] {
+  return (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
 }

@@ -11,7 +11,7 @@ export interface PitchFrame {
   confidence: number;
   /** Seconds since the current sound started (onset). */
   sinceOnset: number;
-  /** Latest window of samples, for the background wave. */
+  /** Latest window of samples, for what's drawn live: the crown's spectrum and the small wave in the drawer's button. */
   samples: Float32Array;
   sampleRate: number;
   /** Timestamp in ms, on the `performance.now()` clock. */

@@ -21,6 +21,8 @@ export const pagePt = {
   languageMenuLabel: "Idioma",
   stringsLabel: "Cordas",
   seeAlgorithm: "Ver o algoritmo",
+  /** Turns the sand behind the tuner on and off; the button itself says which. */
+  sandButtonLabel: "Areia no fundo",
   drawerLabel: "O algoritmo",
   drawerTabsLabel: "Algoritmo",
   yinTab: "YIN",
