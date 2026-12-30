@@ -71,7 +71,7 @@ Each illustration draws itself from the elapsed time. It plays when scrolled int
 - **Updates:** a new version waits until all windows of the app are closed.
 - **Installing:** a button where the browser offers it; otherwise, on phones, two steps after a minute of tuning.
 - **Wake Lock:** the screen stays on while the tuner listens. The tuner stops when the tab is hidden.
-- **Saved on the device:** preset, A4, drawer tab, language, tuning time, and the dismissed install hint, all in `localStorage`.
+- **Saved on the device:** preset, A4, drawer tab, whether the sand is on, language, tuning time, and the dismissed install hint, all in `localStorage`.
 
 ## Deploy
 

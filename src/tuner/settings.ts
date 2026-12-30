@@ -10,13 +10,24 @@ export const ALGORITHM_TABS = ["yin", "fft"] as const;
 export type AlgorithmTab = (typeof ALGORITHM_TABS)[number];
 const DEFAULT_ALGORITHM_TAB: AlgorithmTab = "yin";
 
-const STORAGE_KEYS = { preset: "afino:preset", a4Frequency: "afino:a4", algorithmTab: "afino:algorithm-tab" } as const;
+const STORAGE_KEYS = {
+  preset: "afino:preset",
+  a4Frequency: "afino:a4",
+  algorithmTab: "afino:algorithm-tab",
+  sand: "afino:sand",
+} as const;
+
+/** How the sand's setting is saved. It's on unless it was turned off. */
+const SAND_ON = "on";
+const SAND_OFF = "off";
 
 export interface Settings {
   preset: PresetId;
   a4Frequency: number;
   /** The drawer always starts closed; only the last tab is remembered. */
   algorithmTab: AlgorithmTab;
+  /** Whether the sand is drawn behind the tuner. */
+  isSandOn: boolean;
 }
 
 export function isAlgorithmTab(value: unknown): value is AlgorithmTab {
@@ -36,6 +47,7 @@ export function loadSettings(): Settings {
     preset: isPresetId(savedPreset) ? savedPreset : DEFAULT_PRESET,
     a4Frequency: isValidA4 ? Math.round(savedA4) : A4_STANDARD_FREQUENCY,
     algorithmTab: isAlgorithmTab(savedAlgorithmTab) ? savedAlgorithmTab : DEFAULT_ALGORITHM_TAB,
+    isSandOn: readStorage(STORAGE_KEYS.sand) !== SAND_OFF,
   };
 }
 
@@ -43,6 +55,7 @@ export function saveSettings(settings: Settings): void {
   writeStorage(STORAGE_KEYS.preset, settings.preset);
   writeStorage(STORAGE_KEYS.a4Frequency, String(settings.a4Frequency));
   writeStorage(STORAGE_KEYS.algorithmTab, settings.algorithmTab);
+  writeStorage(STORAGE_KEYS.sand, settings.isSandOn ? SAND_ON : SAND_OFF);
 }
 
 // localStorage can throw (private mode, disabled storage); settings just won't persist.
