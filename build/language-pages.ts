@@ -86,7 +86,9 @@ export function languagePages(): Plugin {
             return;
           }
           const html = await server.transformIndexHtml(request.url, pages.renderLanguagePage(language));
-          response.setHeader("Content-Type", "text/html; charset=utf-8").end(html);
+          // Two statements: over HTTP/2, which HTTPS uses, setHeader returns nothing to chain on.
+          response.setHeader("Content-Type", "text/html; charset=utf-8");
+          response.end(html);
         } catch (error) {
           next(error);
         }
