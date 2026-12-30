@@ -5,6 +5,7 @@ import { noteFromMidiNumber } from "../dsp/notes";
 import type { UiText } from "../i18n/pt";
 import { PRESETS, type PresetId } from "../tuner/presets";
 import { A4_STANDARD_FREQUENCY, clampA4Frequency } from "../tuner/settings";
+import { mountMenuKeys } from "./menu-keys";
 import { placeNextToButton } from "./popover-placement";
 
 export interface ControlsOptions {
@@ -48,21 +49,7 @@ export function mountControls(options: ControlsOptions): { sync(): void } {
     presetButton.focus();
   });
 
-  presetMenu.addEventListener("keydown", (event) => {
-    const focusedIndex = menuItems.indexOf(document.activeElement as HTMLButtonElement);
-    const targetIndexByKey: Record<string, number> = {
-      ArrowDown: focusedIndex + 1,
-      ArrowUp: focusedIndex - 1,
-      Home: 0,
-      End: menuItems.length - 1,
-    };
-    const targetIndex = targetIndexByKey[event.key];
-    if (targetIndex === undefined) return;
-    event.preventDefault();
-    // Wraps around at both ends.
-    const wrappedIndex = (targetIndex + menuItems.length) % menuItems.length;
-    menuItems[wrappedIndex]?.focus();
-  });
+  mountMenuKeys(presetMenu, menuItems);
 
   presetMenu.addEventListener("toggle", (event) => {
     const isOpen = (event as ToggleEvent).newState === "open";

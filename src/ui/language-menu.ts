@@ -4,22 +4,29 @@
 
 import { isLanguage } from "../i18n/language";
 import { saveLanguage } from "../i18n/saved-language";
+import { mountMenuKeys } from "./menu-keys";
 import { placeNextToButton } from "./popover-placement";
 
 export function mountLanguageMenu(root: HTMLElement) {
   const button = root.querySelector<HTMLButtonElement>(".language-button") as HTMLButtonElement;
   const menu = root.querySelector<HTMLElement>(".language-menu") as HTMLElement;
+  const links = [...menu.querySelectorAll<HTMLAnchorElement>("a")];
+
+  mountMenuKeys(menu, links);
 
   menu.addEventListener("toggle", (event) => {
     const isOpen = (event as ToggleEvent).newState === "open";
     button.setAttribute("aria-expanded", String(isOpen));
-    if (isOpen) placeNextToButton(menu, button, "end");
+    if (!isOpen) return;
+    placeNextToButton(menu, button, "end");
+    // The keys act on the focused item, so focus starts on the current language.
+    links.find((link) => link.getAttribute("aria-current") === "page")?.focus();
   });
   addEventListener("resize", () => {
     if (menu.matches(":popover-open")) placeNextToButton(menu, button, "end");
   });
 
-  for (const link of menu.querySelectorAll<HTMLAnchorElement>("a")) {
+  for (const link of links) {
     link.addEventListener("click", (event) => {
       const language = link.dataset.language;
       if (isLanguage(language)) saveLanguage(language);
