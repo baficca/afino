@@ -68,7 +68,8 @@ export function languagePages(): Plugin {
       server.middlewares.use(async (request, response, next) => {
         // "/pt", "/pt/", and "/pt/index.html" (with any query) all mean the Portuguese page.
         const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-        const match = /^\/([a-z]+)(\/(index\.html)?)?$/.exec(pathname);
+        // The language may have a hyphen, as in "/pt-br/".
+        const match = /^\/([a-zA-Z-]+)(\/(index\.html)?)?$/.exec(pathname);
         if (!request.url || !match) return next();
         try {
           const pages = await currentPages();
