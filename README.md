@@ -42,12 +42,12 @@ The full explanation, with illustrations, lives on the site itself, in the "How 
 
 ## 🛠️ Stack
 
-- **TypeScript + Vite**, no UI framework. Plain HTML and CSS, with a custom Vite plugin that renders the Portuguese and English pages at build time.
-- **AudioWorklet** runs YIN and the FFT on the audio thread and posts readings to the main thread, so detection never competes with rendering.
-- **Canvas 2D** for the live charts and the explanation's illustrations.
-- **Vitest** checks the DSP against synthetic signals with known pitch and harmonics.
-- **vite-plugin-pwa** for the service worker and offline cache.
-- **Bun** and **Biome** for tooling.
+- **TypeScript** and **Vite**, no UI framework
+- **AudioWorklet** for pitch detection
+- **Canvas 2D** for charts and illustrations
+- **vite-plugin-pwa** for offline use
+- **Vitest** for tests
+- **Bun** and **Biome** for tooling
 
 ## 🚀 Running it
 
@@ -72,7 +72,7 @@ Afino is a personal project and I'm not accepting contributions. Pull requests w
 
 ## 📄 License
 
-The code and documentation are under the [MIT License](LICENSE). **The Afino name and logo are not**, and neither are the fonts: Geist and Commit Mono belong to their authors and are under the SIL Open Font License, in [`src/assets/fonts/`](src/assets/fonts).
+The code is under the [MIT License](LICENSE). The fonts used on the Afino website have [their own licenses](src/assets/fonts), so be sure to read them before using the fonts.
 
 ## 🚫 Name and logo
 
