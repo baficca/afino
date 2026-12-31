@@ -49,6 +49,12 @@ The full explanation, with illustrations, lives on the site itself, in the "How 
 - **vite-plugin-pwa** for the service worker and offline cache.
 - **Bun** and **Biome** for tooling.
 
+## 📄 License
+
+The code and documentation are under the [MIT License](LICENSE). **The Afino name and logo are not**, and neither are the fonts: Geist and Commit Mono belong to their authors and are under the SIL Open Font License, in [`src/assets/fonts/`](src/assets/fonts).
+
 ## 🚫 Name and logo
 
-The Afino name and logo are **not open for use**. All rights to them are reserved, and no license that applies to this repository's code, now or in the future, covers them. Please don't use, copy, modify, or redistribute the logo, in this or any other form, including the app icons, and don't use the name for your own project or product. Mentioning Afino to talk about it or link to it is fine. If you build something from this code, give it your own name and logo.
+The Afino name and logo are **not open for use** and are **not covered by the MIT License**. All rights to them are reserved. Please don't use, copy, modify, or redistribute the logo, in this or any other form, including the app icons and the copies drawn inside the code, and don't use the name for your own project or product.
+
+If you publish something built from this code, remove the logo and give it your own name and logo. Mentioning Afino to talk about it or link to it is fine.
