@@ -9,6 +9,13 @@
 
 A simple-to-use tuner that works offline and shows, live, how it finds the note.
 
+**[afino.thebarba.dev](https://afino.thebarba.dev)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tuner-dark.png">
+  <img src="docs/images/tuner-light.png" alt="Afino showing an A2 string in tune, at 110.00 Hz and 0.0 cents" width="800">
+</picture>
+
 </div>
 
 ## ✨ What it does
