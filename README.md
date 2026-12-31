@@ -75,7 +75,9 @@ To build the site, set its address: `SITE_URL=https://example.com bun run build`
 
 ## 🤝 Contributing
 
-Afino is a personal project and I'm not accepting contributions. Pull requests will be closed, but feel free to fork it and make it your own, with your own name and logo.
+Found a bug? [Open an issue](https://github.com/baficca/afino/issues) with your device, browser, and instrument, and I'll fix it when I can.
+
+Afino is a personal project, so I'm not accepting code contributions. Pull requests will be closed, but feel free to fork it and make it your own, with your own name and logo.
 
 ## 📄 License
 
