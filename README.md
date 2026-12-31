@@ -49,6 +49,27 @@ The full explanation, with illustrations, lives on the site itself, in the "How 
 - **vite-plugin-pwa** for the service worker and offline cache.
 - **Bun** and **Biome** for tooling.
 
+## 🚀 Running it
+
+You need [Bun](https://bun.sh).
+
+```sh
+bun install
+bun run dev
+```
+
+To build the site, set its address: `SITE_URL=https://example.com bun run build`. The other commands, and how to try it on a phone, are in [architecture](docs/architecture.md).
+
+## 📚 Docs
+
+- [Pitch detection](docs/pitch-detection.md): from the microphone to the note on screen.
+- [Architecture](docs/architecture.md): how the code is organized and how the pages are built.
+- [Technical decisions](docs/technical-decisions.md): what was chosen, and why.
+
+## 🤝 Contributing
+
+Afino is a personal project and I'm not accepting contributions. Pull requests will be closed, but feel free to fork it and make it your own, with your own name and logo.
+
 ## 📄 License
 
 The code and documentation are under the [MIT License](LICENSE). **The Afino name and logo are not**, and neither are the fonts: Geist and Commit Mono belong to their authors and are under the SIL Open Font License, in [`src/assets/fonts/`](src/assets/fonts).
