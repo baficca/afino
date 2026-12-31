@@ -1,0 +1,50 @@
+# Checks, builds, and publishes the site to GitHub Pages on every push to main.
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+  # Allows running it by hand from the Actions tab.
+  workflow_dispatch:
+
+# One deploy at a time. A deploy in progress finishes instead of being cancelled halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - run: bun run build
+        env:
+          # The site's address, used for the canonical and hreflang links.
+          SITE_URL: https://afino.thebarba.dev
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

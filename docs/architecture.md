@@ -77,6 +77,8 @@ Each illustration draws itself from the elapsed time. It plays when scrolled int
 
 Afino is a static site. The build reads the address it will be served from in `SITE_URL` (see `.env.example`).
 
+Every push to `main` runs `.github/workflows/ci-cd.yml`: it runs Biome and the tests, builds, and publishes `dist` to GitHub Pages. If a step fails, the published site stays as it was. The site's address is set in the workflow.
+
 ## Testing the PWA locally
 
 `bun run dev` and `bun run dev:https` have no service worker. Use a real build:
