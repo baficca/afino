@@ -14,7 +14,7 @@ A static site with no server code: a language cover, one tuner page per language
 | `src/pages/`, `build/` | Page templates and the plugin that renders them |
 | `src/i18n/`, `content/` | Interface text and the explanation |
 | `src/explanation/` | Illustrations |
-| `src/pwa/`, `public/` | PWA code; static files and cache headers |
+| `src/pwa/`, `public/` | PWA code; static files |
 
 ## Commands
 
