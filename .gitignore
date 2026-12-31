@@ -3,5 +3,10 @@ dist/
 .DS_Store
 *.local
 
+# Environment variables; .env.example is the template
+.env
+.env.*
+!.env.example
+
 # Personal Claude Code settings
 .claude/settings.local.json
